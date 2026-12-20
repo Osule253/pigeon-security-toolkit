@@ -35,3 +35,12 @@ test.txt
 *.before-*
 *.pre-*
 connect_pst_dns.py
+
+# Local PST development backups and temporary integration files
+*.audit-backup
+app_backup_20261220_150622/
+pst_audit_methods.py
+pst_dashboard_patch.py
+pst_settings_patch.py
+pst_tools_patch.py
+/ettings\ and\ security\ documents"

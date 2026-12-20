@@ -64,6 +64,9 @@ public class MainActivity extends Activity {
     private TextView output;
     private JSONObject lastScanReport;
     private JSONObject unifiedAssessmentReport;
+    private JSONObject lastDeviceAuditReport;
+    private LinearLayout deviceAuditResults;
+
     private ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler splashHandler = new Handler(Looper.getMainLooper());
 
@@ -437,6 +440,8 @@ public class MainActivity extends Activity {
             "SHA-256 verification", v -> showPage(1));
 
         section("QUICK ACCESS");
+        addButton("DEVICE SECURITY AUDIT", v -> showDeviceAuditPage());
+
         addButton("VIEW REPORTS & SCAN HISTORY", v -> showPage(2));
         addButton("SETTINGS & LANGUAGE", v -> showPage(3));
 
@@ -614,6 +619,12 @@ public class MainActivity extends Activity {
             v -> runTask("TCP port scan", this::portScan)
         );
 
+        addToolAction(
+                "05", "DEVICE SECURITY AUDIT",
+                "Inspect Android security configuration",
+                v -> showDeviceAuditPage()
+        );
+
         // File integrity
         section("FILE INTEGRITY");
 
@@ -726,6 +737,203 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams params = dashboardMargins();
         params.setMargins(0, 0, 0, dp(9));
         root.addView(card, params);
+    }
+
+
+    private void showDeviceAuditPage() {
+        currentPage = 1;
+        pageContainer.removeAllViews();
+
+        ScrollView scroll = new ScrollView(this);
+        root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(22), dp(25), dp(22), dp(25));
+        root.setBackgroundColor(BG);
+
+        scroll.addView(root);
+        pageContainer.addView(scroll,
+                new FrameLayout.LayoutParams(-1, -1));
+
+        section("DEVICE SECURITY");
+        addAssessmentCard(
+                "PIGEON DEVICE SECURITY AUDIT",
+                "Inspect selected Android security settings and PST permissions. "
+                + "This audit checks configuration only; it is not a complete "
+                + "device vulnerability assessment."
+        );
+
+        addButton("RUN DEVICE SECURITY AUDIT", v -> runDeviceAudit());
+        addButton("BACK TO DASHBOARD", v -> showPage(0));
+
+        section("AUDIT RESULTS");
+
+        deviceAuditResults = new LinearLayout(this);
+        deviceAuditResults.setOrientation(LinearLayout.VERTICAL);
+        root.addView(deviceAuditResults);
+
+        if (lastDeviceAuditReport != null) {
+            renderDeviceAudit(lastDeviceAuditReport);
+        } else {
+            addDeviceAuditCard(
+                    "READY TO INSPECT",
+                    "INFO",
+                    "No device audit has been run in this session.",
+                    "Select RUN DEVICE SECURITY AUDIT to begin."
+            );
+        }
+
+        buildNavigation();
+    }
+
+    private void runDeviceAudit() {
+        if (deviceAuditResults == null) {
+            showDeviceAuditPage();
+        }
+
+        deviceAuditResults.removeAllViews();
+        addDeviceAuditCard(
+                "AUDIT IN PROGRESS",
+                "INFO",
+                "Reading available Android security configuration...",
+                "Keep the application open while the inspection runs."
+        );
+
+        executor.execute(() -> {
+            try {
+                JSONObject report = PstDeviceAudit.run(this);
+
+                runOnUiThread(() -> {
+                    lastDeviceAuditReport = report;
+                    if (deviceAuditResults != null) {
+                        renderDeviceAudit(report);
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    if (deviceAuditResults != null) {
+                        deviceAuditResults.removeAllViews();
+                        addDeviceAuditCard(
+                                "AUDIT FAILED",
+                                "WARNING",
+                                e.getMessage() == null
+                                        ? "The device audit could not be completed."
+                                        : e.getMessage(),
+                                "Restart the application and try again."
+                        );
+                    }
+                });
+            }
+        });
+    }
+
+    private void renderDeviceAudit(JSONObject report) {
+        deviceAuditResults.removeAllViews();
+
+        JSONObject summary = report.optJSONObject("summary");
+        JSONObject app = report.optJSONObject("application");
+
+        String device = report.optString("device", "Unknown device");
+        String android = report.optString("android_version", "Unknown");
+        String sdk = report.optString("sdk_version", "Unknown");
+        String patch = report.optString("security_patch", "Unknown");
+
+        String appInfo = app == null ? "Unavailable"
+                : app.optString("version", "Unknown")
+                + " | Target SDK "
+                + app.optString("target_sdk", "Unknown");
+
+        String summaryText =
+                "DEVICE: " + device
+                + "\nANDROID: " + android + " (API " + sdk + ")"
+                + "\nSECURITY PATCH: " + patch
+                + "\nPST VERSION: " + appInfo;
+
+        if (summary != null) {
+            summaryText += "\n\nTOTAL CHECKS: "
+                    + summary.optInt("total_checks")
+                    + "\nPASSED: " + summary.optInt("passed")
+                    + "\nWARNINGS: " + summary.optInt("warnings")
+                    + "\nINFORMATION: " + summary.optInt("information")
+                    + "\nUNAVAILABLE: " + summary.optInt("unavailable");
+        }
+
+        addDeviceAuditCard(
+                "AUDIT SUMMARY",
+                "INFO",
+                summaryText,
+                "Review each finding and apply recommendations where appropriate."
+        );
+
+        JSONArray checks = report.optJSONArray("checks");
+        if (checks == null || checks.length() == 0) {
+            addDeviceAuditCard(
+                    "NO RESULTS",
+                    "WARNING",
+                    "The audit returned no individual checks.",
+                    "Run the audit again."
+            );
+            return;
+        }
+
+        for (int i = 0; i < checks.length(); i++) {
+            JSONObject item = checks.optJSONObject(i);
+            if (item == null) continue;
+
+            addDeviceAuditCard(
+                    item.optString("title", "SECURITY CHECK"),
+                    item.optString("status", "INFO"),
+                    item.optString("detail", "No details available."),
+                    item.optString("recommendation", "No recommendation available.")
+            );
+        }
+
+        addDeviceAuditCard(
+                "AUDIT SCOPE",
+                "INFO",
+                "This assessment reports only settings and permissions "
+                + "that Android makes available to this application.",
+                "It does not test every installed application, verify PIN strength, "
+                + "or certify the device as completely secure."
+        );
+    }
+
+    private void addDeviceAuditCard(
+            String heading,
+            String status,
+            String detail,
+            String recommendation) {
+
+        LinearLayout card = dashboardCard();
+        card.setOrientation(LinearLayout.VERTICAL);
+
+        TextView title = new TextView(this);
+        title.setText(heading + "   [" + status + "]");
+        title.setTextColor(
+                "WARNING".equals(status) ? Color.rgb(255, 184, 77)
+                : "PASS".equals(status) ? Color.rgb(91, 205, 133)
+                : "UNAVAILABLE".equals(status) ? Color.LTGRAY
+                : SILVER
+        );
+        title.setTextSize(13);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        card.addView(title);
+
+        TextView description = new TextView(this);
+        description.setText(detail);
+        description.setTextColor(Color.WHITE);
+        description.setTextSize(13);
+        description.setPadding(0, dp(9), 0, dp(7));
+        card.addView(description);
+
+        TextView advice = new TextView(this);
+        advice.setText("RECOMMENDATION\n" + recommendation);
+        advice.setTextColor(SILVER);
+        advice.setTextSize(11);
+        card.addView(advice);
+
+        LinearLayout.LayoutParams params = dashboardMargins();
+        params.setMargins(0, 0, 0, dp(10));
+        deviceAuditResults.addView(card, params);
     }
 
     private void showReportsPage() {
