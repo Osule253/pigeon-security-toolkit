@@ -77,9 +77,9 @@ public class MainActivity extends Activity {
     private static final int UPDATE_NOTIFICATION_ID = 1300;
     private static final String UPDATE_CHANNEL_ID = "pst_updates";
 
-    private final int BG = Color.rgb(12, 12, 12);
-    private final int PANEL = Color.rgb(28, 28, 28);
-    private final int SILVER = Color.rgb(210, 210, 210);
+    private final int BG = Color.rgb(7, 9, 13);
+    private final int PANEL = Color.rgb(20, 24, 31);
+    private final int SILVER = Color.rgb(211, 218, 229);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -96,39 +96,41 @@ public class MainActivity extends Activity {
         LinearLayout splash = new LinearLayout(this);
         splash.setOrientation(LinearLayout.VERTICAL);
         splash.setGravity(Gravity.CENTER);
-        splash.setBackgroundColor(Color.rgb(8, 8, 8));
         splash.setPadding(dp(24), dp(24), dp(24), dp(24));
+
+        GradientDrawable background = new GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[] {
+                Color.rgb(3, 4, 7),
+                Color.rgb(12, 14, 19),
+                Color.rgb(3, 4, 7)
+            }
+        );
+        splash.setBackground(background);
 
         FrameLayout emblem = new FrameLayout(this);
 
         GradientDrawable ringShape = new GradientDrawable();
         ringShape.setShape(GradientDrawable.OVAL);
         ringShape.setColor(Color.TRANSPARENT);
-        ringShape.setStroke(dp(3), SILVER);
+        ringShape.setStroke(dp(2), Color.rgb(205, 213, 225));
 
         View ring = new View(this);
         ring.setBackground(ringShape);
 
         FrameLayout.LayoutParams ringParams = new FrameLayout.LayoutParams(
-            dp(170), dp(170), Gravity.CENTER
+            dp(178), dp(178), Gravity.CENTER
         );
         emblem.addView(ring, ringParams);
 
-        TextView logo = new TextView(this);
-        logo.setText("PST");
-        logo.setTextColor(Color.WHITE);
-        logo.setTextSize(38);
-        logo.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        logo.setGravity(Gravity.CENTER);
-
-        GradientDrawable logoShape = new GradientDrawable();
-        logoShape.setColor(Color.rgb(24, 24, 24));
-        logoShape.setCornerRadius(dp(24));
-        logoShape.setStroke(dp(2), SILVER);
-        logo.setBackground(logoShape);
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.pst_launcher_source);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        logo.setPadding(dp(12), dp(12), dp(12), dp(12));
+        logo.setContentDescription("Pigeon Security Toolkit logo");
 
         FrameLayout.LayoutParams logoParams = new FrameLayout.LayoutParams(
-            dp(112), dp(112), Gravity.CENTER
+            dp(132), dp(132), Gravity.CENTER
         );
         emblem.addView(logo, logoParams);
 
@@ -142,13 +144,15 @@ public class MainActivity extends Activity {
             Animation.RELATIVE_TO_SELF, 0.5f,
             Animation.RELATIVE_TO_SELF, 0.5f
         );
-        rotation.setDuration(8000);
+        rotation.setDuration(10000);
         rotation.setRepeatCount(Animation.INFINITE);
-        rotation.setInterpolator(new android.view.animation.LinearInterpolator());
+        rotation.setInterpolator(
+            new android.view.animation.LinearInterpolator()
+        );
         ring.startAnimation(rotation);
 
         ScaleAnimation pulse = new ScaleAnimation(
-            0.96f, 1.04f, 0.96f, 1.04f,
+            0.97f, 1.03f, 0.97f, 1.03f,
             Animation.RELATIVE_TO_SELF, 0.5f,
             Animation.RELATIVE_TO_SELF, 0.5f
         );
@@ -160,39 +164,56 @@ public class MainActivity extends Activity {
 
         TextView brand = new TextView(this);
         brand.setText("PIGEON SECURITY TOOLKIT");
-        brand.setTextColor(SILVER);
-        brand.setTextSize(14);
-        brand.setLetterSpacing(0.16f);
+        brand.setTextColor(Color.rgb(222, 228, 237));
+        brand.setTextSize(17);
+        brand.setTypeface(
+            Typeface.create("sans-serif", Typeface.BOLD)
+        );
+        brand.setLetterSpacing(0.12f);
         brand.setGravity(Gravity.CENTER);
-        brand.setPadding(0, dp(28), 0, dp(20));
+        brand.setPadding(0, dp(28), 0, dp(12));
         splash.addView(brand);
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("PIGEON TECHIES");
+        subtitle.setTextColor(Color.rgb(145, 155, 170));
+        subtitle.setTextSize(10);
+        subtitle.setLetterSpacing(0.28f);
+        subtitle.setGravity(Gravity.CENTER);
+        splash.addView(subtitle);
 
         TextView phase = new TextView(this);
         phase.setTextColor(Color.WHITE);
-        phase.setTextSize(19);
-        phase.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        phase.setLetterSpacing(0.20f);
+        phase.setTextSize(15);
+        phase.setTypeface(Typeface.DEFAULT_BOLD);
+        phase.setLetterSpacing(0.22f);
         phase.setGravity(Gravity.CENTER);
+        phase.setPadding(0, dp(35), 0, 0);
         splash.addView(phase);
 
         TextView tagline = new TextView(this);
         tagline.setText("ANDROID SECURITY EDITION");
-        tagline.setTextColor(Color.GRAY);
+        tagline.setTextColor(Color.rgb(125, 135, 150));
         tagline.setTextSize(10);
+        tagline.setLetterSpacing(0.16f);
         tagline.setGravity(Gravity.CENTER);
-        tagline.setPadding(0, dp(22), 0, 0);
+        tagline.setPadding(0, dp(12), 0, 0);
         splash.addView(tagline);
 
         setContentView(splash);
 
+        AlphaAnimation entrance = new AlphaAnimation(0f, 1f);
+        entrance.setDuration(700);
+        splash.startAnimation(entrance);
+
         showSplashPhase(phase, "SECURE");
 
         splashHandler.postDelayed(
-            () -> showSplashPhase(phase, "INSPECT"), 3000
+            () -> showSplashPhase(phase, "INSPECT"), 900
         );
 
         splashHandler.postDelayed(
-            () -> showSplashPhase(phase, "DEFEND"), 6000
+            () -> showSplashPhase(phase, "DEFEND"), 1800
         );
 
         splashHandler.postDelayed(() -> {
@@ -200,8 +221,9 @@ public class MainActivity extends Activity {
                 buildInterface();
                 checkForUpdates(false);
             }
-        }, 10000);
+        }, 3200);
     }
+
 
     private void showSplashPhase(TextView phase, String word) {
         AlphaAnimation fadeOut = new AlphaAnimation(1f, 0f);
@@ -283,57 +305,227 @@ public class MainActivity extends Activity {
         buildNavigation();
     }
 
+
     private void showHomePage() {
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.pst_launcher_source);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        header.addView(logo, new LinearLayout.LayoutParams(dp(48), dp(48)));
+
+        LinearLayout brandBlock = new LinearLayout(this);
+        brandBlock.setOrientation(LinearLayout.VERTICAL);
+        brandBlock.setPadding(dp(12), 0, 0, 0);
+
         TextView brand = new TextView(this);
         brand.setText("PIGEON TECHIES");
         brand.setTextColor(SILVER);
-        brand.setTextSize(13);
+        brand.setTextSize(11);
         brand.setLetterSpacing(0.18f);
-        root.addView(brand);
+        brandBlock.addView(brand);
 
-        TextView title = new TextView(this);
-        title.setText("PIGEON SECURITY\\nTOOLKIT");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(29);
-        title.setTypeface(null, Typeface.BOLD);
-        title.setPadding(0, dp(18), 0, dp(5));
-        root.addView(title);
+        TextView product = new TextView(this);
+        product.setText("SECURITY TOOLKIT");
+        product.setTextColor(Color.WHITE);
+        product.setTextSize(15);
+        product.setTypeface(null, Typeface.BOLD);
+        brandBlock.addView(product);
+
+        header.addView(brandBlock, new LinearLayout.LayoutParams(0, -2, 1));
+
+        TextView edition = new TextView(this);
+        edition.setText("ANDROID");
+        edition.setTextColor(SILVER);
+        edition.setTextSize(9);
+        header.addView(edition);
+
+        root.addView(header);
+        root.addView(dashboardDivider());
+
+        TextView greeting = new TextView(this);
+        greeting.setText("SECURITY\nCOMMAND CENTRE");
+        greeting.setTextColor(Color.WHITE);
+        greeting.setTextSize(27);
+        greeting.setTypeface(null, Typeface.BOLD);
+        greeting.setPadding(0, dp(22), 0, dp(5));
+        root.addView(greeting);
 
         versionLabel = new TextView(this);
         versionLabel.setText("ANDROID EDITION  •  VERSION " + getAppVersion());
         versionLabel.setTextColor(SILVER);
-        versionLabel.setTextSize(11);
+        versionLabel.setTextSize(10);
         root.addView(versionLabel);
 
-        section("SECURITY STATUS");
+        LinearLayout overview = dashboardCard();
+        overview.setPadding(dp(18), dp(19), dp(18), dp(19));
+
+        TextView label = new TextView(this);
+        label.setText("SECURITY OVERVIEW");
+        label.setTextColor(SILVER);
+        label.setTextSize(10);
+        label.setLetterSpacing(0.16f);
+        overview.addView(label);
+
+        TextView heading = new TextView(this);
+        heading.setText("Your security workspace");
+        heading.setTextColor(Color.WHITE);
+        heading.setTextSize(20);
+        heading.setTypeface(null, Typeface.BOLD);
+        heading.setPadding(0, dp(12), 0, dp(5));
+        overview.addView(heading);
+
+        TextView description = new TextView(this);
+        description.setText("Inspect websites, examine network services and verify file integrity.");
+        description.setTextColor(SILVER);
+        description.setTextSize(12);
+        description.setLineSpacing(dp(3), 1.0f);
+        overview.addView(description);
+
         TextView status = new TextView(this);
-        status.setText("SECURE. INSPECT. DEFEND.");
-        status.setTextColor(Color.GREEN);
-        status.setTextSize(13);
-        root.addView(status);
+        status.setText("●  TOOLKIT READY");
+        status.setTextColor(Color.rgb(115, 220, 155));
+        status.setTextSize(11);
+        status.setTypeface(null, Typeface.BOLD);
+        status.setPadding(0, dp(18), 0, 0);
+        overview.addView(status);
+
+        root.addView(overview, dashboardMargins());
+
+        section("SYSTEM STATUS");
+
+        LinearLayout system = dashboardCard();
+        system.setPadding(dp(16), dp(15), dp(16), dp(15));
+
+        TextView systemHeading = new TextView(this);
+        systemHeading.setText("PST SECURITY MODULES");
+        systemHeading.setTextColor(Color.WHITE);
+        systemHeading.setTextSize(12);
+        systemHeading.setTypeface(null, Typeface.BOLD);
+        system.addView(systemHeading);
+
+        TextView modules = new TextView(this);
+        modules.setText("DNS INSPECTION     •     SSL / TLS\nTCP PORT SCANNING  •     SHA-256");
+        modules.setTextColor(SILVER);
+        modules.setTextSize(11);
+        modules.setLineSpacing(dp(7), 1.0f);
+        modules.setPadding(0, dp(10), 0, 0);
+        system.addView(modules);
+
+        root.addView(system, dashboardMargins());
+
+        section("SECURITY OPERATIONS");
+
+        LinearLayout firstRow = new LinearLayout(this);
+        firstRow.setOrientation(LinearLayout.HORIZONTAL);
+        root.addView(firstRow);
+
+        addDashboardToolTile(firstRow, "01", "DNS INSPECTOR",
+            "Domain and DNS lookup", v -> showPage(1));
+        addDashboardToolTile(firstRow, "02", "SSL / TLS",
+            "Website certificate checks", v -> showPage(1));
+
+        LinearLayout secondRow = new LinearLayout(this);
+        secondRow.setOrientation(LinearLayout.HORIZONTAL);
+        root.addView(secondRow);
+
+        addDashboardToolTile(secondRow, "03", "PORT SCANNER",
+            "Common TCP ports", v -> showPage(1));
+        addDashboardToolTile(secondRow, "04", "FILE INTEGRITY",
+            "SHA-256 verification", v -> showPage(1));
 
         section("QUICK ACCESS");
-        addButton("OPEN SECURITY TOOLS", v -> showPage(1));
         addButton("VIEW REPORTS & SCAN HISTORY", v -> showPage(2));
         addButton("SETTINGS & LANGUAGE", v -> showPage(3));
 
         section("SOFTWARE UPDATES");
+
         updateStatus = new TextView(this);
-        updateStatus.setText("Checking for updates will be available here.");
+        updateStatus.setText("Update status will appear here.");
         updateStatus.setTextColor(SILVER);
         updateStatus.setTextSize(12);
-        updateStatus.setPadding(dp(12), dp(14), dp(12), dp(14));
-        updateStatus.setBackgroundColor(PANEL);
-        root.addView(updateStatus);
+        updateStatus.setPadding(dp(15), dp(15), dp(15), dp(15));
+        updateStatus.setBackground(dashboardBackground());
+        root.addView(updateStatus, dashboardMargins());
+
         addButton("CHECK FOR UPDATES", v -> checkForUpdates(true));
 
         TextView footer = new TextView(this);
-        footer.setText("\\nPIGEON TECHIES\\npigeontechies.com");
+        footer.setText("\nPIGEON TECHIES\npigeontechies.com");
         footer.setTextColor(Color.GRAY);
-        footer.setTextSize(12);
+        footer.setTextSize(11);
         footer.setGravity(Gravity.CENTER);
-        footer.setPadding(0, dp(30), 0, dp(10));
+        footer.setPadding(0, dp(28), 0, dp(12));
         root.addView(footer);
+    }
+
+    private GradientDrawable dashboardBackground() {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(Color.rgb(20, 24, 31));
+        shape.setCornerRadius(dp(16));
+        shape.setStroke(dp(1), Color.rgb(57, 64, 75));
+        return shape;
+    }
+
+    private LinearLayout dashboardCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(dashboardBackground());
+        return card;
+    }
+
+    private LinearLayout.LayoutParams dashboardMargins() {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.setMargins(0, 0, 0, dp(12));
+        return params;
+    }
+
+    private View dashboardDivider() {
+        View divider = new View(this);
+        divider.setBackgroundColor(Color.rgb(65, 72, 83));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, dp(1));
+        params.setMargins(0, dp(12), 0, 0);
+        divider.setLayoutParams(params);
+        return divider;
+    }
+
+    private void addDashboardToolTile(
+        LinearLayout row, String number, String heading,
+        String description, View.OnClickListener listener
+    ) {
+        LinearLayout tile = dashboardCard();
+        tile.setPadding(dp(13), dp(14), dp(10), dp(13));
+        tile.setClickable(true);
+        tile.setFocusable(true);
+
+        TextView index = new TextView(this);
+        index.setText(number);
+        index.setTextColor(SILVER);
+        index.setTextSize(10);
+        index.setTypeface(null, Typeface.BOLD);
+        tile.addView(index);
+
+        TextView title = new TextView(this);
+        title.setText(heading);
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(12);
+        title.setTypeface(null, Typeface.BOLD);
+        title.setPadding(0, dp(13), 0, dp(5));
+        tile.addView(title);
+
+        TextView detail = new TextView(this);
+        detail.setText(description);
+        detail.setTextColor(SILVER);
+        detail.setTextSize(10);
+        tile.addView(detail);
+
+        LinearLayout.LayoutParams params =
+            new LinearLayout.LayoutParams(0, dp(120), 1);
+        params.setMargins(dp(4), dp(4), dp(4), dp(4));
+        row.addView(tile, params);
+        tile.setOnClickListener(listener);
     }
 
     private void showToolsPage() {
