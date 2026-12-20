@@ -620,7 +620,19 @@ public class MainActivity extends Activity {
         );
 
         addToolAction(
-                "05", "DEVICE SECURITY AUDIT",
+            "05", "SUBDOMAIN DISCOVERY",
+            "Discover registered subdomains and verify DNS resolution",
+            v -> runTask("Subdomain discovery", this::subdomainDiscovery)
+        );
+
+        addToolAction(
+            "06", "XSS REFLECTION CHECK",
+            "Check URL parameters using safe inert markers",
+            v -> runTask("XSS reflection check", this::xssReflectionCheck)
+        );
+
+        addToolAction(
+                "07", "DEVICE SECURITY AUDIT",
                 "Inspect Android security configuration",
                 v -> showDeviceAuditPage()
         );
@@ -2350,6 +2362,142 @@ public class MainActivity extends Activity {
 
         } catch (Exception e) {
             showResult("TCP PORT SCAN FAILED\n\n" + e.getMessage());
+        }
+    }
+
+
+    private void xssReflectionCheck() {
+        lastScanReport = null;
+        try {
+            String target = domainInput.getText().toString().trim();
+            if (!target.matches("(?i)^https?://.+")) {
+                target = "https://" + target;
+            }
+
+            JSONObject report = PstWebSecurity.testXssReflection(target);
+            lastScanReport = report;
+
+            StringBuilder result = new StringBuilder();
+            result.append("SAFE XSS REFLECTION CHECK\n\n");
+            result.append("Target: ").append(target).append("\n");
+            result.append("Parameters tested: ")
+                    .append(report.optInt("parameters_tested")).append("\n");
+            result.append("Reflected parameters: ")
+                    .append(report.optInt("reflected_parameters")).append("\n\n");
+
+            JSONArray findings = report.optJSONArray("findings");
+            if (findings != null) {
+                for (int i = 0; i < findings.length(); i++) {
+                    JSONObject item = findings.optJSONObject(i);
+                    if (item == null) continue;
+                    result.append("Parameter: ")
+                            .append(item.optString("parameter")).append("\n");
+                    result.append("Result: ")
+                            .append(item.optString("result")).append("\n");
+                    result.append("HTTP: ")
+                            .append(item.optInt("http_status")).append("\n\n");
+                }
+            }
+
+            result.append(report.optString("notice"));
+            report.put("details", result.toString());
+            showResult(result.toString());
+        } catch (Exception e) {
+            showResult("XSS CHECK FAILED\n\n" + e.getMessage());
+        }
+    }
+
+    private void subdomainDiscovery() {
+        lastScanReport = null;
+
+        try {
+            String domain = getDomain();
+
+            JSONObject report =
+                PstWebSecurity.enumerateSubdomains(domain);
+
+            lastScanReport = report;
+
+            StringBuilder result = new StringBuilder();
+
+            result.append("PIGEON SECURITY TOOLKIT\n");
+            result.append("SUBDOMAIN DISCOVERY\n\n");
+            result.append("Target: ").append(domain).append("\n");
+            result.append("Discovered: ")
+                .append(report.optInt("records_found", 0))
+                .append("\n\n");
+
+            JSONArray subdomains =
+                report.optJSONArray("subdomains");
+
+            if (subdomains != null) {
+                for (int i = 0; i < subdomains.length(); i++) {
+                    JSONObject item = subdomains.optJSONObject(i);
+                    if (item == null) continue;
+
+                    result.append(item.optString("hostname"))
+                        .append("\nDNS: ")
+                        .append(item.optString("dns_status"))
+                        .append("\n");
+
+                    JSONArray addresses =
+                        item.optJSONArray("addresses");
+
+                    if (addresses != null) {
+                        for (int j = 0; j < addresses.length(); j++) {
+                            result.append("IP: ")
+                                .append(addresses.optString(j))
+                                .append("\n");
+                        }
+                    }
+
+                    JSONObject assessment =
+                        item.optJSONObject("takeover_assessment");
+
+                    if (assessment != null) {
+                        result.append("TAKEOVER RISK: ")
+                            .append(assessment.optString("risk", "UNKNOWN"))
+                            .append("\nSeverity: ")
+                            .append(assessment.optString("severity", "UNKNOWN"))
+                            .append("\nEvidence: ")
+                            .append(assessment.optString("evidence", "Not available"))
+                            .append("\n");
+
+                        JSONArray cnameTargets =
+                            assessment.optJSONArray("cname_targets");
+
+                        if (cnameTargets != null) {
+                            for (int k = 0; k < cnameTargets.length(); k++) {
+                                result.append("CNAME: ")
+                                    .append(cnameTargets.optString(k))
+                                    .append("\n");
+                            }
+                        }
+
+                        String recommendation =
+                            assessment.optString("recommendation", "");
+
+                        if (!recommendation.isEmpty()) {
+                            result.append("Recommendation: ")
+                                .append(recommendation)
+                                .append("\n");
+                        }
+                    }
+
+                    result.append("------------------------------\n");
+                }
+            }
+
+            result.append("\nNOTICE: Historical certificate records ");
+            result.append("do not prove current ownership or vulnerability.");
+
+            report.put("details", result.toString());
+            showResult(result.toString());
+
+        } catch (Exception e) {
+            showResult(
+                "SUBDOMAIN DISCOVERY FAILED\n\n" + e.getMessage()
+            );
         }
     }
 
