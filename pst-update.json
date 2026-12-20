@@ -1,7 +1,7 @@
 {
-    "versionCode": 8,
-    "versionName": "1.3.2",
-    "apkUrl": "https://github.com/Osule253/pigeon-security-toolkit/releases/download/v1.3.2/app-release.apk",
-    "sha256": "49996498c59f31aa2e096fe1ac4741233fd5f03f6f4e7bc67bdab685e22f52ef",
-    "releaseNotes": "PST Android 1.3.2 release."
+    "versionCode": 9,
+    "versionName": "1.3.3",
+    "apkUrl": "https://github.com/Osule253/pigeon-security-toolkit/releases/download/v1.3.3/app-release.apk",
+    "sha256": "2578b753e35f476058ccea20116806a615b72bc256ff6c05969e91e2ed105bb5",
+    "releaseNotes": "PST Android 1.3.3 release."
 }
