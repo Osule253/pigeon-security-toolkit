@@ -529,33 +529,203 @@ public class MainActivity extends Activity {
     }
 
     private void showToolsPage() {
-        section("WEBSITE SECURITY");
+        // Page heading
+        TextView heading = new TextView(this);
+        heading.setText("SECURITY\\nOPERATIONS");
+        heading.setTextColor(Color.WHITE);
+        heading.setTextSize(27);
+        heading.setTypeface(null, Typeface.BOLD);
+        heading.setPadding(0, dp(5), 0, dp(6));
+        root.addView(heading);
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("INSPECTION TOOLS  •  ANDROID EDITION");
+        subtitle.setTextColor(SILVER);
+        subtitle.setTextSize(10);
+        subtitle.setLetterSpacing(0.12f);
+        root.addView(subtitle);
+        root.addView(dashboardDivider());
+
+        // Website target
+        section("TARGET CONFIGURATION");
+
+        LinearLayout targetCard = dashboardCard();
+        targetCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+
+        TextView targetLabel = new TextView(this);
+        targetLabel.setText("DOMAIN / HOSTNAME");
+        targetLabel.setTextColor(SILVER);
+        targetLabel.setTextSize(10);
+        targetLabel.setTypeface(null, Typeface.BOLD);
+        targetCard.addView(targetLabel);
 
         domainInput = new EditText(this);
         domainInput.setSingleLine(true);
-        domainInput.setHint("Enter domain e.g. example.com");
-        domainInput.setHintTextColor(Color.GRAY);
+        domainInput.setHint("example.com");
+        domainInput.setHintTextColor(Color.rgb(125, 132, 143));
         domainInput.setTextColor(Color.WHITE);
-        domainInput.setPadding(dp(15), dp(12), dp(15), dp(12));
-        domainInput.setBackgroundColor(PANEL);
-        root.addView(domainInput);
+        domainInput.setTextSize(15);
+        domainInput.setPadding(dp(13), dp(13), dp(13), dp(13));
 
-        addButton("DNS LOOKUP", v -> runTask("DNS lookup", this::dnsLookup));
-        addButton("WEBSITE SECURITY AUDIT", v -> runTask("Website audit", this::websiteAudit));
-        addButton("SSL / TLS INSPECTION", v -> runTask("SSL inspection", this::sslInspect));
-        addButton("TCP PORT SCAN (COMMON PORTS)", v -> runTask("TCP port scan", this::portScan));
+        GradientDrawable inputBackground = new GradientDrawable();
+        inputBackground.setColor(Color.rgb(8, 10, 14));
+        inputBackground.setCornerRadius(dp(10));
+        inputBackground.setStroke(dp(1), Color.rgb(75, 82, 94));
+        domainInput.setBackground(inputBackground);
 
-        section("FILE SECURITY");
-        addButton("SELECT FILE & CALCULATE SHA-256", v -> chooseFile());
+        LinearLayout.LayoutParams inputParams =
+            new LinearLayout.LayoutParams(-1, -2);
+        inputParams.setMargins(0, dp(10), 0, 0);
+        targetCard.addView(domainInput, inputParams);
 
-        section("SCAN RESULTS");
+        TextView note = new TextView(this);
+        note.setText("Only inspect systems you own or have permission to test.");
+        note.setTextColor(Color.rgb(155, 163, 174));
+        note.setTextSize(10);
+        note.setPadding(0, dp(9), 0, 0);
+        targetCard.addView(note);
+
+        root.addView(targetCard, dashboardMargins());
+
+        // Website security tools
+        section("WEBSITE SECURITY");
+
+        addToolAction(
+            "01", "DNS LOOKUP",
+            "Inspect domain name resolution",
+            v -> runTask("DNS lookup", this::dnsLookup)
+        );
+
+        addToolAction(
+            "02", "WEBSITE SECURITY AUDIT",
+            "Review available website security headers",
+            v -> runTask("Website audit", this::websiteAudit)
+        );
+
+        addToolAction(
+            "03", "SSL / TLS INSPECTION",
+            "Examine the website certificate and connection",
+            v -> runTask("SSL inspection", this::sslInspect)
+        );
+
+        addToolAction(
+            "04", "TCP PORT SCANNER",
+            "Check common TCP ports on the target",
+            v -> runTask("TCP port scan", this::portScan)
+        );
+
+        // File integrity
+        section("FILE INTEGRITY");
+
+        LinearLayout fileCard = dashboardCard();
+        fileCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+
+        TextView fileTitle = new TextView(this);
+        fileTitle.setText("SHA-256 CHECKSUM");
+        fileTitle.setTextColor(Color.WHITE);
+        fileTitle.setTextSize(14);
+        fileTitle.setTypeface(null, Typeface.BOLD);
+        fileCard.addView(fileTitle);
+
+        TextView fileDescription = new TextView(this);
+        fileDescription.setText(
+            "Calculate a file's cryptographic fingerprint to help verify its integrity."
+        );
+        fileDescription.setTextColor(SILVER);
+        fileDescription.setTextSize(11);
+        fileDescription.setPadding(0, dp(7), 0, dp(12));
+        fileCard.addView(fileDescription);
+
+        Button fileButton = new Button(this);
+        fileButton.setText("SELECT FILE  /  CALCULATE HASH");
+        fileButton.setTextColor(Color.BLACK);
+        fileButton.setTextSize(11);
+        fileButton.setTypeface(null, Typeface.BOLD);
+        fileButton.setBackgroundTintList(
+            android.content.res.ColorStateList.valueOf(SILVER)
+        );
+        fileCard.addView(fileButton);
+        fileButton.setOnClickListener(v -> chooseFile());
+
+        root.addView(fileCard, dashboardMargins());
+
+        // Results
+        section("INSPECTION OUTPUT");
+
+        LinearLayout resultCard = dashboardCard();
+        resultCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+
+        TextView resultLabel = new TextView(this);
+        resultLabel.setText("LIVE RESULTS");
+        resultLabel.setTextColor(SILVER);
+        resultLabel.setTextSize(10);
+        resultLabel.setTypeface(null, Typeface.BOLD);
+        resultLabel.setLetterSpacing(0.12f);
+        resultCard.addView(resultLabel);
+
         output = new TextView(this);
-        output.setText("Ready. Select a security tool to begin.");
-        output.setTextColor(SILVER);
-        output.setTextSize(13);
-        output.setPadding(dp(16), dp(18), dp(16), dp(18));
-        output.setBackgroundColor(PANEL);
-        root.addView(output);
+        output.setText("SYSTEM READY\\n\\nSelect an inspection tool to begin.");
+        output.setTextColor(Color.rgb(215, 221, 230));
+        output.setTextSize(12);
+        output.setLineSpacing(dp(4), 1.0f);
+        output.setPadding(0, dp(14), 0, dp(5));
+        resultCard.addView(output);
+
+        root.addView(resultCard, dashboardMargins());
+    }
+
+    private void addToolAction(
+        String number,
+        String title,
+        String description,
+        View.OnClickListener listener
+    ) {
+        LinearLayout card = dashboardCard();
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(14), dp(13), dp(12), dp(13));
+
+        TextView index = new TextView(this);
+        index.setText(number);
+        index.setTextColor(SILVER);
+        index.setTextSize(12);
+        index.setTypeface(null, Typeface.BOLD);
+        index.setGravity(Gravity.CENTER);
+        card.addView(index, new LinearLayout.LayoutParams(dp(34), dp(42)));
+
+        LinearLayout details = new LinearLayout(this);
+        details.setOrientation(LinearLayout.VERTICAL);
+        details.setPadding(dp(10), 0, dp(5), 0);
+
+        TextView name = new TextView(this);
+        name.setText(title);
+        name.setTextColor(Color.WHITE);
+        name.setTextSize(12);
+        name.setTypeface(null, Typeface.BOLD);
+        details.addView(name);
+
+        TextView info = new TextView(this);
+        info.setText(description);
+        info.setTextColor(SILVER);
+        info.setTextSize(10);
+        info.setPadding(0, dp(4), 0, 0);
+        details.addView(info);
+
+        card.addView(details, new LinearLayout.LayoutParams(0, -2, 1));
+
+        TextView arrow = new TextView(this);
+        arrow.setText("›");
+        arrow.setTextColor(SILVER);
+        arrow.setTextSize(25);
+        card.addView(arrow);
+
+        card.setClickable(true);
+        card.setFocusable(true);
+        card.setOnClickListener(listener);
+
+        LinearLayout.LayoutParams params = dashboardMargins();
+        params.setMargins(0, 0, 0, dp(9));
+        root.addView(card, params);
     }
 
     private void showReportsPage() {
@@ -741,22 +911,355 @@ public class MainActivity extends Activity {
     }
 
     private void showSettingsPage() {
-        section("SETTINGS");
-        section("LANGUAGE");
-        addButton("ENGLISH", v ->
-            Toast.makeText(this, "English selected.", Toast.LENGTH_SHORT).show());
-        addButton("KISWAHILI", v ->
-            Toast.makeText(this, "Kiswahili will be configured next.", Toast.LENGTH_SHORT).show());
-        addButton("FRANÇAIS", v ->
-            Toast.makeText(this, "French will be configured next.", Toast.LENGTH_SHORT).show());
+        TextView heading = new TextView(this);
+        heading.setText("SYSTEM\nSETTINGS");
+        heading.setTextColor(Color.WHITE);
+        heading.setTextSize(27);
+        heading.setTypeface(null, Typeface.BOLD);
+        root.addView(heading);
 
-        section("ABOUT");
+        TextView subtitle = new TextView(this);
+        subtitle.setText("PIGEON SECURITY TOOLKIT  •  CONFIGURATION");
+        subtitle.setTextColor(SILVER);
+        subtitle.setTextSize(10);
+        subtitle.setLetterSpacing(0.10f);
+        root.addView(subtitle);
+        root.addView(dashboardDivider());
+
+        // SOFTWARE UPDATES
+        section("SOFTWARE UPDATES");
+
+        LinearLayout updateCard = dashboardCard();
+        updateCard.setPadding(dp(16), dp(16), dp(16), dp(16));
+
+        TextView updateTitle = new TextView(this);
+        updateTitle.setText("APPLICATION UPDATE");
+        updateTitle.setTextColor(Color.WHITE);
+        updateTitle.setTextSize(14);
+        updateTitle.setTypeface(null, Typeface.BOLD);
+        updateCard.addView(updateTitle);
+
+        TextView installedVersion = new TextView(this);
+        installedVersion.setText("INSTALLED VERSION  " + getAppVersion());
+        installedVersion.setTextColor(SILVER);
+        installedVersion.setTextSize(11);
+        installedVersion.setPadding(0, dp(8), 0, dp(12));
+        updateCard.addView(installedVersion);
+
+        updateStatus = new TextView(this);
+        updateStatus.setText("Tap below to check for the latest release.");
+        updateStatus.setTextColor(SILVER);
+        updateStatus.setTextSize(11);
+        updateStatus.setPadding(0, 0, 0, dp(12));
+        updateCard.addView(updateStatus);
+
+        Button updateButton = new Button(this);
+        updateButton.setText("CHECK FOR UPDATES");
+        updateButton.setTextColor(Color.BLACK);
+        updateButton.setTextSize(11);
+        updateButton.setTypeface(null, Typeface.BOLD);
+        updateButton.setBackgroundTintList(
+            android.content.res.ColorStateList.valueOf(SILVER)
+        );
+        updateCard.addView(updateButton);
+        updateButton.setOnClickListener(v -> checkForUpdates(true));
+
+        root.addView(updateCard, dashboardMargins());
+
+        // LANGUAGE
+        section("LANGUAGE");
+
+        LinearLayout languageCard = dashboardCard();
+        languageCard.setPadding(dp(16), dp(15), dp(16), dp(15));
+
+        TextView languageStatus = new TextView(this);
+        languageStatus.setText("CURRENT LANGUAGE");
+        languageStatus.setTextColor(SILVER);
+        languageStatus.setTextSize(10);
+        languageStatus.setTypeface(null, Typeface.BOLD);
+        languageCard.addView(languageStatus);
+
+        TextView english = new TextView(this);
+        english.setText("ENGLISH  •  ACTIVE");
+        english.setTextColor(Color.WHITE);
+        english.setTextSize(14);
+        english.setTypeface(null, Typeface.BOLD);
+        english.setPadding(0, dp(9), 0, dp(8));
+        languageCard.addView(english);
+
+        TextView translations = new TextView(this);
+        translations.setText(
+            "Kiswahili and French translations are not yet available. " +
+            "English remains the active language in this release."
+        );
+        translations.setTextColor(SILVER);
+        translations.setTextSize(11);
+        translations.setLineSpacing(dp(3), 1.0f);
+        languageCard.addView(translations);
+
+        root.addView(languageCard, dashboardMargins());
+
+        // DOCUMENTS
+        section("DOCUMENTS & NOTICES");
+
+        TextView documentIntro = new TextView(this);
+        documentIntro.setText(
+            "Read or save the official Pigeon Security Toolkit documents."
+        );
+        documentIntro.setTextColor(SILVER);
+        documentIntro.setTextSize(11);
+        documentIntro.setPadding(0, 0, 0, dp(12));
+        root.addView(documentIntro);
+
+        addPstDocumentCard(
+            "SECURITY & PRIVACY NOTICE",
+            "Information about app data, scan history and network connections.",
+            "documents/01-Security-and-Privacy-Notice.pdf",
+            "PST-Security-and-Privacy-Notice.pdf"
+        );
+
+        addPstDocumentCard(
+            "TERMS OF USE",
+            "Rules and responsibilities for using the toolkit.",
+            "documents/02-Terms-of-Use.pdf",
+            "PST-Terms-of-Use.pdf"
+        );
+
+        addPstDocumentCard(
+            "SECURITY DISCLAIMER",
+            "Limitations of scan results and safe testing guidance.",
+            "documents/03-Security-Disclaimer.pdf",
+            "PST-Security-Disclaimer.pdf"
+        );
+
+        addPstDocumentCard(
+            "USER GUIDE",
+            "Instructions for the toolkit's security features.",
+            "documents/04-User-Guide.pdf",
+            "PST-User-Guide.pdf"
+        );
+
+        // APP PREFERENCES
+        section("APP PREFERENCES");
+
+        addButton("ANDROID APP PERMISSIONS", v -> {
+            Intent intent = new Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", getPackageName(), null)
+            );
+            startActivity(intent);
+        });
+
+        addButton("VISIT PIGEON TECHIES WEBSITE", v -> {
+            Intent intent = new Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("https://pigeontechies.com/")
+            );
+            startActivity(intent);
+        });
+
+        // SECURITY NOTICE
+        section("RESPONSIBLE USE");
+
+        LinearLayout securityCard = dashboardCard();
+        securityCard.setPadding(dp(16), dp(15), dp(16), dp(15));
+
+        TextView securityText = new TextView(this);
+        securityText.setText(
+            "Only inspect systems you own or have explicit permission to test. " +
+            "Protect exported reports and verify important findings independently."
+        );
+        securityText.setTextColor(SILVER);
+        securityText.setTextSize(12);
+        securityText.setLineSpacing(dp(4), 1.0f);
+        securityCard.addView(securityText);
+
+        root.addView(securityCard, dashboardMargins());
+
+        // ABOUT
+        section("ABOUT PIGEON TECHIES");
+
+        LinearLayout aboutCard = dashboardCard();
+        aboutCard.setPadding(dp(16), dp(15), dp(16), dp(15));
+
         TextView about = new TextView(this);
-        about.setText("PIGEON SECURITY TOOLKIT\\nPIGEON TECHIES\\nVersion " + getAppVersion() +
-            "\\npigeontechies.com");
+        about.setText(
+            "PIGEON SECURITY TOOLKIT\n" +
+            "PIGEON TECHIES\n\n" +
+            "ANDROID EDITION\n" +
+            "VERSION " + getAppVersion() + "\n\n" +
+            "pigeontechies.com"
+        );
         about.setTextColor(SILVER);
-        about.setTextSize(13);
-        root.addView(about);
+        about.setTextSize(12);
+        about.setLineSpacing(dp(4), 1.0f);
+        aboutCard.addView(about);
+
+        root.addView(aboutCard, dashboardMargins());
+    }
+
+    private void addPstDocumentCard(
+        String title,
+        String description,
+        String assetPath,
+        String outputName
+    ) {
+        LinearLayout card = dashboardCard();
+        card.setPadding(dp(15), dp(14), dp(15), dp(14));
+
+        TextView name = new TextView(this);
+        name.setText(title);
+        name.setTextColor(Color.WHITE);
+        name.setTextSize(12);
+        name.setTypeface(null, Typeface.BOLD);
+        card.addView(name);
+
+        TextView details = new TextView(this);
+        details.setText(description);
+        details.setTextColor(SILVER);
+        details.setTextSize(10);
+        details.setPadding(0, dp(6), 0, dp(11));
+        card.addView(details);
+
+        Button download = new Button(this);
+        download.setText("DOWNLOAD / OPEN PDF");
+        download.setTextColor(Color.BLACK);
+        download.setTextSize(10);
+        download.setTypeface(null, Typeface.BOLD);
+        download.setBackgroundTintList(
+            android.content.res.ColorStateList.valueOf(SILVER)
+        );
+        card.addView(download);
+
+        download.setOnClickListener(v ->
+            downloadPstDocument(assetPath, outputName)
+        );
+
+        root.addView(card, dashboardMargins());
+    }
+
+    private void downloadPstDocument(
+        String assetPath,
+        String outputName
+    ) {
+        android.net.Uri savedUri = null;
+
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues values =
+                    new android.content.ContentValues();
+
+                values.put(
+                    android.provider.MediaStore.MediaColumns.DISPLAY_NAME,
+                    outputName
+                );
+                values.put(
+                    android.provider.MediaStore.MediaColumns.MIME_TYPE,
+                    "application/pdf"
+                );
+                values.put(
+                    android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+                    Environment.DIRECTORY_DOWNLOADS +
+                    "/Pigeon Security Toolkit"
+                );
+                values.put(
+                    android.provider.MediaStore.MediaColumns.IS_PENDING,
+                    1
+                );
+
+                savedUri = getContentResolver().insert(
+                    android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                    values
+                );
+
+                if (savedUri == null) {
+                    throw new Exception("Could not create the download file.");
+                }
+
+                try (
+                    InputStream input = getAssets().open(assetPath);
+                    OutputStream output =
+                        getContentResolver().openOutputStream(savedUri)
+                ) {
+                    if (output == null) {
+                        throw new Exception("Could not open the download destination.");
+                    }
+
+                    byte[] buffer = new byte[8192];
+                    int count;
+
+                    while ((count = input.read(buffer)) != -1) {
+                        output.write(buffer, 0, count);
+                    }
+                    output.flush();
+                }
+
+                android.content.ContentValues completed =
+                    new android.content.ContentValues();
+                completed.put(
+                    android.provider.MediaStore.MediaColumns.IS_PENDING,
+                    0
+                );
+                getContentResolver().update(
+                    savedUri, completed, null, null
+                );
+
+            } else {
+                File folder = getExternalFilesDir(
+                    Environment.DIRECTORY_DOWNLOADS
+                );
+
+                if (folder == null) {
+                    throw new Exception("Download folder is unavailable.");
+                }
+
+                if (!folder.exists() && !folder.mkdirs()) {
+                    throw new Exception("Could not create the download folder.");
+                }
+
+                File destination = new File(folder, outputName);
+
+                try (
+                    InputStream input = getAssets().open(assetPath);
+                    OutputStream output = new FileOutputStream(destination)
+                ) {
+                    byte[] buffer = new byte[8192];
+                    int count;
+
+                    while ((count = input.read(buffer)) != -1) {
+                        output.write(buffer, 0, count);
+                    }
+                    output.flush();
+                }
+
+                savedUri = FileProvider.getUriForFile(
+                    this,
+                    getPackageName() + ".fileprovider",
+                    destination
+                );
+            }
+
+            Intent open = new Intent(Intent.ACTION_VIEW);
+            open.setDataAndType(savedUri, "application/pdf");
+            open.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+            try {
+                startActivity(Intent.createChooser(open, "Open PDF document"));
+            } catch (android.content.ActivityNotFoundException e) {
+                Toast.makeText(
+                    this,
+                    "PDF saved. Install a PDF reader to open it.",
+                    Toast.LENGTH_LONG
+                ).show();
+            }
+
+        } catch (Exception e) {
+            Toast.makeText(
+                this,
+                "PDF download failed: " + e.getMessage(),
+                Toast.LENGTH_LONG
+            ).show();
+        }
     }
 
     private void buildNavigation() {
