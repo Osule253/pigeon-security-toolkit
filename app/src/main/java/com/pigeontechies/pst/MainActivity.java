@@ -353,7 +353,7 @@ public class MainActivity extends Activity {
         root.addView(dashboardDivider());
 
         TextView greeting = new TextView(this);
-        greeting.setText("SECURITY\nCOMMAND CENTRE");
+        greeting.setText(tr("SECURITY\nCOMMAND CENTRE"));
         greeting.setTextColor(Color.WHITE);
         greeting.setTextSize(27);
         greeting.setTypeface(null, Typeface.BOLD);
@@ -361,7 +361,7 @@ public class MainActivity extends Activity {
         root.addView(greeting);
 
         versionLabel = new TextView(this);
-        versionLabel.setText("ANDROID EDITION  •  VERSION " + getAppVersion());
+        versionLabel.setText(tr("ANDROID EDITION") + "  •  " + tr("VERSION") + " " + getAppVersion());
         versionLabel.setTextColor(SILVER);
         versionLabel.setTextSize(10);
         root.addView(versionLabel);
@@ -370,14 +370,14 @@ public class MainActivity extends Activity {
         overview.setPadding(dp(18), dp(19), dp(18), dp(19));
 
         TextView label = new TextView(this);
-        label.setText("SECURITY OVERVIEW");
+        label.setText(tr("SECURITY OVERVIEW"));
         label.setTextColor(SILVER);
         label.setTextSize(10);
         label.setLetterSpacing(0.16f);
         overview.addView(label);
 
         TextView heading = new TextView(this);
-        heading.setText("Your security workspace");
+        heading.setText(tr("Your security workspace"));
         heading.setTextColor(Color.WHITE);
         heading.setTextSize(20);
         heading.setTypeface(null, Typeface.BOLD);
@@ -385,14 +385,14 @@ public class MainActivity extends Activity {
         overview.addView(heading);
 
         TextView description = new TextView(this);
-        description.setText("Inspect websites, examine network services and verify file integrity.");
+        description.setText(tr("Inspect websites, examine network services and verify file integrity."));
         description.setTextColor(SILVER);
         description.setTextSize(12);
         description.setLineSpacing(dp(3), 1.0f);
         overview.addView(description);
 
         TextView status = new TextView(this);
-        status.setText("●  TOOLKIT READY");
+        status.setText("●  " + tr("TOOLKIT READY"));
         status.setTextColor(Color.rgb(115, 220, 155));
         status.setTextSize(11);
         status.setTypeface(null, Typeface.BOLD);
@@ -407,14 +407,14 @@ public class MainActivity extends Activity {
         system.setPadding(dp(16), dp(15), dp(16), dp(15));
 
         TextView systemHeading = new TextView(this);
-        systemHeading.setText("PST SECURITY MODULES");
+        systemHeading.setText(tr("PST SECURITY MODULES"));
         systemHeading.setTextColor(Color.WHITE);
         systemHeading.setTextSize(12);
         systemHeading.setTypeface(null, Typeface.BOLD);
         system.addView(systemHeading);
 
         TextView modules = new TextView(this);
-        modules.setText("DNS INSPECTION     •     SSL / TLS\nTCP PORT SCANNING  •     SHA-256");
+        modules.setText(tr("DNS INSPECTION     •     SSL / TLS\nTCP PORT SCANNING  •     SHA-256"));
         modules.setTextColor(SILVER);
         modules.setTextSize(11);
         modules.setLineSpacing(dp(7), 1.0f);
@@ -452,7 +452,7 @@ public class MainActivity extends Activity {
         section("SOFTWARE UPDATES");
 
         updateStatus = new TextView(this);
-        updateStatus.setText("Update status will appear here.");
+        updateStatus.setText(tr("Update status will appear here."));
         updateStatus.setTextColor(SILVER);
         updateStatus.setTextSize(12);
         updateStatus.setPadding(dp(15), dp(15), dp(15), dp(15));
@@ -540,7 +540,7 @@ public class MainActivity extends Activity {
     private void showToolsPage() {
         // Page heading
         TextView heading = new TextView(this);
-        heading.setText("SECURITY\\nOPERATIONS");
+        heading.setText(tr("SECURITY OPERATIONS"));
         heading.setTextColor(Color.WHITE);
         heading.setTextSize(27);
         heading.setTypeface(null, Typeface.BOLD);
@@ -548,7 +548,7 @@ public class MainActivity extends Activity {
         root.addView(heading);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("INSPECTION TOOLS  •  ANDROID EDITION");
+        subtitle.setText(tr("INSPECTION TOOLS  •  ANDROID EDITION"));
         subtitle.setTextColor(SILVER);
         subtitle.setTextSize(10);
         subtitle.setLetterSpacing(0.12f);
@@ -562,7 +562,7 @@ public class MainActivity extends Activity {
         targetCard.setPadding(dp(16), dp(16), dp(16), dp(16));
 
         TextView targetLabel = new TextView(this);
-        targetLabel.setText("DOMAIN / HOSTNAME");
+        targetLabel.setText(tr("DOMAIN / HOSTNAME"));
         targetLabel.setTextColor(SILVER);
         targetLabel.setTextSize(10);
         targetLabel.setTypeface(null, Typeface.BOLD);
@@ -588,7 +588,7 @@ public class MainActivity extends Activity {
         targetCard.addView(domainInput, inputParams);
 
         TextView note = new TextView(this);
-        note.setText("Only inspect systems you own or have permission to test.");
+        note.setText(tr("Only inspect systems you own or have permission to test."));
         note.setTextColor(Color.rgb(155, 163, 174));
         note.setTextSize(10);
         note.setPadding(0, dp(9), 0, 0);
@@ -683,7 +683,7 @@ public class MainActivity extends Activity {
         resultCard.setPadding(dp(16), dp(16), dp(16), dp(16));
 
         TextView resultLabel = new TextView(this);
-        resultLabel.setText("LIVE RESULTS");
+        resultLabel.setText(tr("LIVE RESULTS"));
         resultLabel.setTextColor(SILVER);
         resultLabel.setTextSize(10);
         resultLabel.setTypeface(null, Typeface.BOLD);
@@ -691,7 +691,7 @@ public class MainActivity extends Activity {
         resultCard.addView(resultLabel);
 
         output = new TextView(this);
-        output.setText("SYSTEM READY\\n\\nSelect an inspection tool to begin.");
+        output.setText(tr("SYSTEM READY\n\nSelect an inspection tool to begin."));
         output.setTextColor(Color.rgb(215, 221, 230));
         output.setTextSize(12);
         output.setLineSpacing(dp(4), 1.0f);
@@ -1610,11 +1610,11 @@ public class MainActivity extends Activity {
             open.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
             try {
-                startActivity(Intent.createChooser(open, "Open PDF document"));
+                startActivity(Intent.createChooser(open, tr("Open PDF document")));
             } catch (android.content.ActivityNotFoundException e) {
                 Toast.makeText(
                     this,
-                    "PDF saved. Install a PDF reader to open it.",
+                    tr("PDF saved. Install a PDF reader to open it."),
                     Toast.LENGTH_LONG
                 ).show();
             }
@@ -1622,7 +1622,7 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             Toast.makeText(
                 this,
-                "PDF download failed: " + e.getMessage(),
+                tr("PDF download failed: ") + e.getMessage(),
                 Toast.LENGTH_LONG
             ).show();
         }
@@ -1775,7 +1775,7 @@ public class MainActivity extends Activity {
         if (apkUrl == null || !apkUrl.startsWith("https://github.com/Osule253/pigeon-security-toolkit/releases/download/") ||
             expectedSha256 == null ||
             !expectedSha256.matches("(?i)[a-f0-9]{64}")) {
-            updateStatus.setText("Rejected: Invalid update URL or checksum.");
+            updateStatus.setText(tr("Rejected: Invalid update URL or checksum."));
             return;
         }
 
@@ -1786,8 +1786,8 @@ public class MainActivity extends Activity {
                 new String[]{Manifest.permission.POST_NOTIFICATIONS}, 104);
         }
 
-        setUpdateStatus("Downloading update...");
-        postUpdateNotification("Preparing secure download...", 0, true, true);
+        setUpdateStatus(tr("Downloading update..."));
+        postUpdateNotification(tr("Preparing secure download..."), 0, true, true);
 
         executor.execute(() -> {
             HttpURLConnection connection = null;
@@ -1855,14 +1855,14 @@ public class MainActivity extends Activity {
                         if (progress >= 0 && progress / 5 != lastProgress / 5) {
                             lastProgress = progress;
                             postUpdateNotification(
-                                "Downloading update: " + progress + "%",
+                                tr("Downloading update: ") + progress + "%",
                                 progress, false, true);
-                            setUpdateStatus("Downloading update: " + progress + "%");
+                            setUpdateStatus(tr("Downloading update: ") + progress + "%");
                         } else if (progress < 0 &&
                                    total / (1024 * 1024) !=
                                    (total - count) / (1024 * 1024)) {
                             postUpdateNotification(
-                                "Downloaded " + (total / 1024 / 1024) + " MB",
+                                tr("Downloaded ") + (total / 1024 / 1024) + " MB",
                                 0, true, true);
                         }
                     }
@@ -1886,11 +1886,11 @@ public class MainActivity extends Activity {
                 File verifiedFile = apkFile;
                 pendingUpdateFile = verifiedFile;
                 postUpdateNotification(
-                    "Download verified. Opening installer.",
+                    tr("Download verified. Opening installer."),
                     100, false, false);
 
                 runOnUiThread(() -> {
-                    updateStatus.setText("Download verified.");
+                    updateStatus.setText(tr("Download verified."));
                     installUpdate(verifiedFile);
                 });
 
@@ -1898,9 +1898,9 @@ public class MainActivity extends Activity {
                 if (apkFile != null) apkFile.delete();
 
                 postUpdateNotification(
-                    "Update failed: " + e.getMessage(), 0, false, false);
+                    tr("Update failed: ") + e.getMessage(), 0, false, false);
                 runOnUiThread(() ->
-                    updateStatus.setText("UPDATE FAILED: " + e.getMessage()));
+                    updateStatus.setText(tr("UPDATE FAILED: ") + e.getMessage()));
             } finally {
                 if (connection != null) connection.disconnect();
             }
@@ -2195,6 +2195,20 @@ public class MainActivity extends Activity {
             case "sw":
                 switch (text) {
                     case "SECURITY\nCOMMAND CENTRE": return "KITUO CHA\nUSALAMA";
+                    case "Open PDF document": return "Fungua hati ya PDF";
+                    case "PDF saved. Install a PDF reader to open it.": return "PDF imehifadhiwa. Sakinisha programu ya kusoma PDF ili kuifungua.";
+                    case "PDF download failed: ": return "Upakuaji wa PDF umeshindwa: ";
+                    case "Rejected: Invalid update URL or checksum.": return "Imekataliwa: URL ya sasisho au checksum si sahihi.";
+                    case "Downloading update...": return "Inapakua sasisho...";
+                    case "Preparing secure download...": return "Inaandaa upakuaji salama...";
+                    case "Download verified.": return "Upakuaji umethibitishwa.";
+                    case "UPDATE FAILED: ": return "SASISHO LIMEFAILI: ";
+                    case "Update failed: ": return "Upakuaji wa sasisho umeshindwa: ";
+                    case "Download verified. Opening installer.": return "Upakuaji umethibitishwa. Inafungua kisakinishi.";
+                    case "Installation permission not granted.": return "Ruhusa ya kusakinisha haijatolewa.";
+                    case "Downloading update: ": return "Inapakua sasisho: ";
+                    case "Downloaded ": return "Imepakuliwa ";
+
                     case "SECURITY OVERVIEW": return "MUHTASARI WA USALAMA";
                     case "Your security workspace": return "Eneo lako la kazi la usalama";
                     case "Inspect websites, examine network services and verify file integrity.": return "Kagua tovuti, huduma za mtandao na uadilifu wa faili.";
@@ -2365,6 +2379,20 @@ public class MainActivity extends Activity {
             case "zh":
                 switch (text) {
                     case "SECURITY\nCOMMAND CENTRE": return "安全\n指挥中心";
+                    case "Open PDF document": return "打开 PDF 文档";
+                    case "PDF saved. Install a PDF reader to open it.": return "PDF 已保存。请安装 PDF 阅读器以打开文件。";
+                    case "PDF download failed: ": return "PDF 下载失败：";
+                    case "Rejected: Invalid update URL or checksum.": return "已拒绝：更新网址或校验和无效。";
+                    case "Downloading update...": return "正在下载更新...";
+                    case "Preparing secure download...": return "正在准备安全下载...";
+                    case "Download verified.": return "下载已验证。";
+                    case "UPDATE FAILED: ": return "更新失败：";
+                    case "Update failed: ": return "更新失败：";
+                    case "Download verified. Opening installer.": return "下载已验证。正在打开安装程序。";
+                    case "Installation permission not granted.": return "未获得安装权限。";
+                    case "Downloading update: ": return "正在下载更新：";
+                    case "Downloaded ": return "已下载 ";
+
                     case "SECURITY OVERVIEW": return "安全概览";
                     case "Your security workspace": return "您的安全工作区";
                     case "Inspect websites, examine network services and verify file integrity.": return "检查网站、网络服务并验证文件完整性。";
@@ -2533,6 +2561,20 @@ public class MainActivity extends Activity {
             case "fr":
                 switch (text) {
                     case "SECURITY\nCOMMAND CENTRE": return "CENTRE DE\nCOMMANDE DE SÉCURITÉ";
+                    case "Open PDF document": return "Ouvrir le document PDF";
+                    case "PDF saved. Install a PDF reader to open it.": return "PDF enregistré. Installez un lecteur PDF pour l'ouvrir.";
+                    case "PDF download failed: ": return "Échec du téléchargement du PDF : ";
+                    case "Rejected: Invalid update URL or checksum.": return "Refusé : URL de mise à jour ou somme de contrôle invalide.";
+                    case "Downloading update...": return "Téléchargement de la mise à jour...";
+                    case "Preparing secure download...": return "Préparation du téléchargement sécurisé...";
+                    case "Download verified.": return "Téléchargement vérifié.";
+                    case "UPDATE FAILED: ": return "ÉCHEC DE LA MISE À JOUR : ";
+                    case "Update failed: ": return "Échec de la mise à jour : ";
+                    case "Download verified. Opening installer.": return "Téléchargement vérifié. Ouverture du programme d'installation.";
+                    case "Installation permission not granted.": return "Autorisation d'installation non accordée.";
+                    case "Downloading update: ": return "Téléchargement de la mise à jour : ";
+                    case "Downloaded ": return "Téléchargé : ";
+
                     case "SECURITY OVERVIEW": return "APERÇU DE LA SÉCURITÉ";
                     case "Your security workspace": return "Votre espace de sécurité";
                     case "Inspect websites, examine network services and verify file integrity.": return "Inspectez les sites web, les services réseau et l'intégrité des fichiers.";
@@ -3404,7 +3446,7 @@ public class MainActivity extends Activity {
                 getPackageManager().canRequestPackageInstalls()) {
                 installUpdate(pendingUpdateFile);
             } else {
-                updateStatus.setText("Installation permission not granted.");
+                updateStatus.setText(tr("Installation permission not granted."));
             }
             return;
         }
