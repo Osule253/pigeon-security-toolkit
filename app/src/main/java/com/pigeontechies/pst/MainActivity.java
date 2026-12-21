@@ -12,6 +12,7 @@ import android.os.Environment;
 import android.provider.Settings;
 import android.os.Bundle;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.graphics.Color;
 import android.graphics.Bitmap;
@@ -60,6 +61,7 @@ public class MainActivity extends Activity {
     private LinearLayout navigationBar;
     private FrameLayout pageContainer;
     private int currentPage = 0;
+    private String currentLanguage = "en";
     private EditText domainInput;
     private TextView output;
     private JSONObject lastScanReport;
@@ -87,6 +89,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        currentLanguage = getSharedPreferences("pst_preferences", MODE_PRIVATE)
+            .getString("language", "en");
         showSplashScreen();
     }
 
@@ -513,7 +517,7 @@ public class MainActivity extends Activity {
         tile.addView(index);
 
         TextView title = new TextView(this);
-        title.setText(heading);
+        title.setText(tr(heading));
         title.setTextColor(Color.WHITE);
         title.setTextSize(12);
         title.setTypeface(null, Typeface.BOLD);
@@ -521,7 +525,7 @@ public class MainActivity extends Activity {
         tile.addView(title);
 
         TextView detail = new TextView(this);
-        detail.setText(description);
+        detail.setText(tr(description));
         detail.setTextColor(SILVER);
         detail.setTextSize(10);
         tile.addView(detail);
@@ -644,7 +648,7 @@ public class MainActivity extends Activity {
         fileCard.setPadding(dp(16), dp(16), dp(16), dp(16));
 
         TextView fileTitle = new TextView(this);
-        fileTitle.setText("SHA-256 CHECKSUM");
+        fileTitle.setText(tr("SHA-256 CHECKSUM"));
         fileTitle.setTextColor(Color.WHITE);
         fileTitle.setTextSize(14);
         fileTitle.setTypeface(null, Typeface.BOLD);
@@ -652,7 +656,7 @@ public class MainActivity extends Activity {
 
         TextView fileDescription = new TextView(this);
         fileDescription.setText(
-            "Calculate a file's cryptographic fingerprint to help verify its integrity."
+            tr("Calculate a file's cryptographic fingerprint to help verify its integrity.")
         );
         fileDescription.setTextColor(SILVER);
         fileDescription.setTextSize(11);
@@ -660,7 +664,7 @@ public class MainActivity extends Activity {
         fileCard.addView(fileDescription);
 
         Button fileButton = new Button(this);
-        fileButton.setText("SELECT FILE  /  CALCULATE HASH");
+        fileButton.setText(tr("SELECT FILE  /  CALCULATE HASH"));
         fileButton.setTextColor(Color.BLACK);
         fileButton.setTextSize(11);
         fileButton.setTypeface(null, Typeface.BOLD);
@@ -721,14 +725,14 @@ public class MainActivity extends Activity {
         details.setPadding(dp(10), 0, dp(5), 0);
 
         TextView name = new TextView(this);
-        name.setText(title);
+        name.setText(tr(title));
         name.setTextColor(Color.WHITE);
         name.setTextSize(12);
         name.setTypeface(null, Typeface.BOLD);
         details.addView(name);
 
         TextView info = new TextView(this);
-        info.setText(description);
+        info.setText(tr(description));
         info.setTextColor(SILVER);
         info.setTextSize(10);
         info.setPadding(0, dp(4), 0, 0);
@@ -752,6 +756,149 @@ public class MainActivity extends Activity {
     }
 
 
+
+    private String trDeviceAudit(String text) {
+        if (text == null || "en".equals(currentLanguage)) return text;
+
+        switch (currentLanguage) {
+            case "sw":
+                switch (text) {
+                    case "DEVICE SECURITY": return "USALAMA WA KIFAA";
+                    case "PIGEON DEVICE SECURITY AUDIT": return "UKAGUZI WA USALAMA WA KIFAA WA PIGEON";
+                    case "Inspect selected Android security settings and PST permissions. This audit checks configuration only; it is not a complete device vulnerability assessment.":
+                        return "Kagua mipangilio ya usalama ya Android na ruhusa za PST. Ukaguzi huu hutathmini usanidi pekee; si tathmini kamili ya udhaifu wa kifaa.";
+                    case "RUN DEVICE SECURITY AUDIT": return "ANZISHA UKAGUZI WA USALAMA";
+                    case "BACK TO DASHBOARD": return "RUDI KWENYE DASHIBODI";
+                    case "AUDIT RESULTS": return "MATOKEO YA UKAGUZI";
+                    case "READY TO INSPECT": return "TAYARI KUKAGUA";
+                    case "No device audit has been run in this session.": return "Hakuna ukaguzi wa kifaa uliofanywa katika kipindi hiki.";
+                    case "Select RUN DEVICE SECURITY AUDIT to begin.": return "Chagua ANZISHA UKAGUZI WA USALAMA ili kuanza.";
+                    case "AUDIT IN PROGRESS": return "UKAGUZI UNAENDELEA";
+                    case "Reading available Android security configuration...": return "Inasoma mipangilio ya usalama ya Android inayopatikana...";
+                    case "Keep the application open while the inspection runs.": return "Acha programu ikiwa wazi wakati ukaguzi unaendelea.";
+                    case "AUDIT FAILED": return "UKAGUZI UMESHINDWA";
+                    case "The device audit could not be completed.": return "Ukaguzi wa kifaa haukuweza kukamilika.";
+                    case "Restart the application and try again.": return "Anzisha programu upya kisha ujaribu tena.";
+                    case "AUDIT SUMMARY": return "MUHTASARI WA UKAGUZI";
+                    case "DEVICE: ": return "KIFAA: ";
+                    case "\nANDROID: ": return "\nANDROID: ";
+                    case "\nSECURITY PATCH: ": return "\nKIRAKA CHA USALAMA: ";
+                    case "\nPST VERSION: ": return "\nTOLEO LA PST: ";
+                    case "\n\nTOTAL CHECKS: ": return "\n\nJUMLA YA UKAGUZI: ";
+                    case "\nPASSED: ": return "\nIMEFAULU: ";
+                    case "\nWARNINGS: ": return "\nONYO: ";
+                    case "\nINFORMATION: ": return "\nTAARIFA: ";
+                    case "\nUNAVAILABLE: ": return "\nHAIPATIKANI: ";
+                    case "Review each finding and apply recommendations where appropriate.":
+                        return "Pitia kila matokeo na utekeleze mapendekezo inapofaa.";
+                    case "NO RESULTS": return "HAKUNA MATOKEO";
+                    case "The audit returned no individual checks.": return "Ukaguzi haukurejesha vipengele vya ukaguzi.";
+                    case "Run the audit again.": return "Fanya ukaguzi tena.";
+                    case "SECURITY CHECK": return "UKAGUZI WA USALAMA";
+                    case "No details available.": return "Hakuna maelezo yanayopatikana.";
+                    case "No recommendation available.": return "Hakuna pendekezo linalopatikana.";
+                    case "RECOMMENDATION\n": return "PENDEKEZO\n";
+                    case "AUDIT SCOPE": return "WIGO WA UKAGUZI";
+                    case "This assessment reports only settings and permissions that Android makes available to this application.":
+                        return "Tathmini hii huripoti mipangilio na ruhusa ambazo Android inaruhusu programu hii kuona pekee.";
+                    case "It does not test every installed application, verify PIN strength, or certify the device as completely secure.":
+                        return "Haikagui kila programu iliyosakinishwa, haithibitishi uimara wa PIN, wala kuthibitisha kuwa kifaa ni salama kabisa.";
+                }
+                break;
+
+            case "zh":
+                switch (text) {
+                    case "DEVICE SECURITY": return "设备安全";
+                    case "PIGEON DEVICE SECURITY AUDIT": return "PIGEON 设备安全审计";
+                    case "Inspect selected Android security settings and PST permissions. This audit checks configuration only; it is not a complete device vulnerability assessment.":
+                        return "检查部分 Android 安全设置和 PST 权限。本审计仅检查配置，并非完整的设备漏洞评估。";
+                    case "RUN DEVICE SECURITY AUDIT": return "运行设备安全审计";
+                    case "BACK TO DASHBOARD": return "返回控制面板";
+                    case "AUDIT RESULTS": return "审计结果";
+                    case "READY TO INSPECT": return "准备检查";
+                    case "No device audit has been run in this session.": return "本次会话尚未运行设备审计。";
+                    case "Select RUN DEVICE SECURITY AUDIT to begin.": return "选择“运行设备安全审计”以开始。";
+                    case "AUDIT IN PROGRESS": return "审计进行中";
+                    case "Reading available Android security configuration...": return "正在读取可用的 Android 安全配置...";
+                    case "Keep the application open while the inspection runs.": return "检查期间请保持应用打开。";
+                    case "AUDIT FAILED": return "审计失败";
+                    case "The device audit could not be completed.": return "无法完成设备审计。";
+                    case "Restart the application and try again.": return "重新启动应用后再试。";
+                    case "AUDIT SUMMARY": return "审计摘要";
+                    case "DEVICE: ": return "设备：";
+                    case "\nANDROID: ": return "\nAndroid：";
+                    case "\nSECURITY PATCH: ": return "\n安全补丁：";
+                    case "\nPST VERSION: ": return "\nPST 版本：";
+                    case "\n\nTOTAL CHECKS: ": return "\n\n检查总数：";
+                    case "\nPASSED: ": return "\n通过：";
+                    case "\nWARNINGS: ": return "\n警告：";
+                    case "\nINFORMATION: ": return "\n信息：";
+                    case "\nUNAVAILABLE: ": return "\n不可用：";
+                    case "Review each finding and apply recommendations where appropriate.":
+                        return "请查看每项结果，并在适当时应用相关建议。";
+                    case "NO RESULTS": return "无结果";
+                    case "The audit returned no individual checks.": return "审计未返回任何单独检查项目。";
+                    case "Run the audit again.": return "请重新运行审计。";
+                    case "SECURITY CHECK": return "安全检查";
+                    case "No details available.": return "没有可用的详细信息。";
+                    case "No recommendation available.": return "没有可用的建议。";
+                    case "RECOMMENDATION\n": return "建议\n";
+                    case "AUDIT SCOPE": return "审计范围";
+                    case "This assessment reports only settings and permissions that Android makes available to this application.":
+                        return "本评估仅报告 Android 向此应用开放的设置和权限。";
+                    case "It does not test every installed application, verify PIN strength, or certify the device as completely secure.":
+                        return "本评估不会测试所有已安装应用、验证 PIN 强度，也不会认证设备完全安全。";
+                }
+                break;
+
+            case "fr":
+                switch (text) {
+                    case "DEVICE SECURITY": return "SÉCURITÉ DE L’APPAREIL";
+                    case "PIGEON DEVICE SECURITY AUDIT": return "AUDIT DE SÉCURITÉ DE L’APPAREIL PIGEON";
+                    case "Inspect selected Android security settings and PST permissions. This audit checks configuration only; it is not a complete device vulnerability assessment.":
+                        return "Vérifiez certains paramètres de sécurité Android et les autorisations PST. Cet audit examine uniquement la configuration et ne constitue pas une évaluation complète des vulnérabilités.";
+                    case "RUN DEVICE SECURITY AUDIT": return "LANCER L’AUDIT DE SÉCURITÉ";
+                    case "BACK TO DASHBOARD": return "RETOUR AU TABLEAU DE BORD";
+                    case "AUDIT RESULTS": return "RÉSULTATS DE L’AUDIT";
+                    case "READY TO INSPECT": return "PRÊT À INSPECTER";
+                    case "No device audit has been run in this session.": return "Aucun audit de l’appareil n’a été effectué pendant cette session.";
+                    case "Select RUN DEVICE SECURITY AUDIT to begin.": return "Sélectionnez LANCER L’AUDIT DE SÉCURITÉ pour commencer.";
+                    case "AUDIT IN PROGRESS": return "AUDIT EN COURS";
+                    case "Reading available Android security configuration...": return "Lecture de la configuration de sécurité Android disponible...";
+                    case "Keep the application open while the inspection runs.": return "Gardez l’application ouverte pendant l’inspection.";
+                    case "AUDIT FAILED": return "ÉCHEC DE L’AUDIT";
+                    case "The device audit could not be completed.": return "L’audit de l’appareil n’a pas pu être terminé.";
+                    case "Restart the application and try again.": return "Redémarrez l’application et réessayez.";
+                    case "AUDIT SUMMARY": return "RÉSUMÉ DE L’AUDIT";
+                    case "DEVICE: ": return "APPAREIL : ";
+                    case "\nANDROID: ": return "\nANDROID : ";
+                    case "\nSECURITY PATCH: ": return "\nCORRECTIF DE SÉCURITÉ : ";
+                    case "\nPST VERSION: ": return "\nVERSION PST : ";
+                    case "\n\nTOTAL CHECKS: ": return "\n\nTOTAL DES CONTRÔLES : ";
+                    case "\nPASSED: ": return "\nRÉUSSIS : ";
+                    case "\nWARNINGS: ": return "\nAVERTISSEMENTS : ";
+                    case "\nINFORMATION: ": return "\nINFORMATIONS : ";
+                    case "\nUNAVAILABLE: ": return "\nINDISPONIBLES : ";
+                    case "Review each finding and apply recommendations where appropriate.":
+                        return "Examinez chaque constat et appliquez les recommandations si nécessaire.";
+                    case "NO RESULTS": return "AUCUN RÉSULTAT";
+                    case "The audit returned no individual checks.": return "L’audit n’a renvoyé aucun contrôle individuel.";
+                    case "Run the audit again.": return "Relancez l’audit.";
+                    case "SECURITY CHECK": return "CONTRÔLE DE SÉCURITÉ";
+                    case "No details available.": return "Aucun détail disponible.";
+                    case "No recommendation available.": return "Aucune recommandation disponible.";
+                    case "RECOMMENDATION\n": return "RECOMMANDATION\n";
+                    case "AUDIT SCOPE": return "PORTÉE DE L’AUDIT";
+                    case "This assessment reports only settings and permissions that Android makes available to this application.":
+                        return "Cette évaluation présente uniquement les paramètres et autorisations qu’Android rend accessibles à cette application.";
+                    case "It does not test every installed application, verify PIN strength, or certify the device as completely secure.":
+                        return "Elle ne teste pas toutes les applications installées, ne vérifie pas la robustesse du code PIN et ne certifie pas une sécurité totale de l’appareil.";
+                }
+                break;
+        }
+        return text;
+    }
+
     private void showDeviceAuditPage() {
         currentPage = 1;
         pageContainer.removeAllViews();
@@ -766,18 +913,16 @@ public class MainActivity extends Activity {
         pageContainer.addView(scroll,
                 new FrameLayout.LayoutParams(-1, -1));
 
-        section("DEVICE SECURITY");
+        section(trDeviceAudit("DEVICE SECURITY"));
         addAssessmentCard(
-                "PIGEON DEVICE SECURITY AUDIT",
-                "Inspect selected Android security settings and PST permissions. "
-                + "This audit checks configuration only; it is not a complete "
-                + "device vulnerability assessment."
+                trDeviceAudit("PIGEON DEVICE SECURITY AUDIT"),
+                trDeviceAudit("Inspect selected Android security settings and PST permissions. This audit checks configuration only; it is not a complete device vulnerability assessment.")
         );
 
-        addButton("RUN DEVICE SECURITY AUDIT", v -> runDeviceAudit());
-        addButton("BACK TO DASHBOARD", v -> showPage(0));
+        addButton(trDeviceAudit("RUN DEVICE SECURITY AUDIT"), v -> runDeviceAudit());
+        addButton(trDeviceAudit("BACK TO DASHBOARD"), v -> showPage(0));
 
-        section("AUDIT RESULTS");
+        section(trDeviceAudit("AUDIT RESULTS"));
 
         deviceAuditResults = new LinearLayout(this);
         deviceAuditResults.setOrientation(LinearLayout.VERTICAL);
@@ -787,10 +932,10 @@ public class MainActivity extends Activity {
             renderDeviceAudit(lastDeviceAuditReport);
         } else {
             addDeviceAuditCard(
-                    "READY TO INSPECT",
+                    trDeviceAudit("READY TO INSPECT"),
                     "INFO",
-                    "No device audit has been run in this session.",
-                    "Select RUN DEVICE SECURITY AUDIT to begin."
+                    trDeviceAudit("No device audit has been run in this session."),
+                    trDeviceAudit("Select RUN DEVICE SECURITY AUDIT to begin.")
             );
         }
 
@@ -804,10 +949,10 @@ public class MainActivity extends Activity {
 
         deviceAuditResults.removeAllViews();
         addDeviceAuditCard(
-                "AUDIT IN PROGRESS",
+                trDeviceAudit("AUDIT IN PROGRESS"),
                 "INFO",
-                "Reading available Android security configuration...",
-                "Keep the application open while the inspection runs."
+                trDeviceAudit("Reading available Android security configuration..."),
+                trDeviceAudit("Keep the application open while the inspection runs.")
         );
 
         executor.execute(() -> {
@@ -825,12 +970,12 @@ public class MainActivity extends Activity {
                     if (deviceAuditResults != null) {
                         deviceAuditResults.removeAllViews();
                         addDeviceAuditCard(
-                                "AUDIT FAILED",
+                                trDeviceAudit("AUDIT FAILED"),
                                 "WARNING",
                                 e.getMessage() == null
-                                        ? "The device audit could not be completed."
+                                        ? trDeviceAudit("The device audit could not be completed.")
                                         : e.getMessage(),
-                                "Restart the application and try again."
+                                trDeviceAudit("Restart the application and try again.")
                         );
                     }
                 });
@@ -855,34 +1000,34 @@ public class MainActivity extends Activity {
                 + app.optString("target_sdk", "Unknown");
 
         String summaryText =
-                "DEVICE: " + device
-                + "\nANDROID: " + android + " (API " + sdk + ")"
-                + "\nSECURITY PATCH: " + patch
-                + "\nPST VERSION: " + appInfo;
+                trDeviceAudit("DEVICE: ") + device
+                + trDeviceAudit("\nANDROID: ") + android + " (API " + sdk + ")"
+                + trDeviceAudit("\nSECURITY PATCH: ") + patch
+                + trDeviceAudit("\nPST VERSION: ") + appInfo;
 
         if (summary != null) {
-            summaryText += "\n\nTOTAL CHECKS: "
+            summaryText += trDeviceAudit("\n\nTOTAL CHECKS: ")
                     + summary.optInt("total_checks")
-                    + "\nPASSED: " + summary.optInt("passed")
-                    + "\nWARNINGS: " + summary.optInt("warnings")
-                    + "\nINFORMATION: " + summary.optInt("information")
-                    + "\nUNAVAILABLE: " + summary.optInt("unavailable");
+                    + trDeviceAudit("\nPASSED: ") + summary.optInt("passed")
+                    + trDeviceAudit("\nWARNINGS: ") + summary.optInt("warnings")
+                    + trDeviceAudit("\nINFORMATION: ") + summary.optInt("information")
+                    + trDeviceAudit("\nUNAVAILABLE: ") + summary.optInt("unavailable");
         }
 
         addDeviceAuditCard(
-                "AUDIT SUMMARY",
+                trDeviceAudit("AUDIT SUMMARY"),
                 "INFO",
                 summaryText,
-                "Review each finding and apply recommendations where appropriate."
+                trDeviceAudit("Review each finding and apply recommendations where appropriate.")
         );
 
         JSONArray checks = report.optJSONArray("checks");
         if (checks == null || checks.length() == 0) {
             addDeviceAuditCard(
-                    "NO RESULTS",
+                    trDeviceAudit("NO RESULTS"),
                     "WARNING",
-                    "The audit returned no individual checks.",
-                    "Run the audit again."
+                    trDeviceAudit("The audit returned no individual checks."),
+                    trDeviceAudit("Run the audit again.")
             );
             return;
         }
@@ -892,20 +1037,18 @@ public class MainActivity extends Activity {
             if (item == null) continue;
 
             addDeviceAuditCard(
-                    item.optString("title", "SECURITY CHECK"),
+                    item.optString("title", trDeviceAudit("SECURITY CHECK")),
                     item.optString("status", "INFO"),
-                    item.optString("detail", "No details available."),
-                    item.optString("recommendation", "No recommendation available.")
+                    item.optString("detail", trDeviceAudit("No details available.")),
+                    item.optString("recommendation", trDeviceAudit("No recommendation available."))
             );
         }
 
         addDeviceAuditCard(
-                "AUDIT SCOPE",
+                trDeviceAudit("AUDIT SCOPE"),
                 "INFO",
-                "This assessment reports only settings and permissions "
-                + "that Android makes available to this application.",
-                "It does not test every installed application, verify PIN strength, "
-                + "or certify the device as completely secure."
+                trDeviceAudit("This assessment reports only settings and permissions that Android makes available to this application."),
+                trDeviceAudit("It does not test every installed application, verify PIN strength, or certify the device as completely secure.")
         );
     }
 
@@ -919,7 +1062,7 @@ public class MainActivity extends Activity {
         card.setOrientation(LinearLayout.VERTICAL);
 
         TextView title = new TextView(this);
-        title.setText(heading + "   [" + status + "]");
+        title.setText(trDeviceAudit(heading) + "   [" + status + "]");
         title.setTextColor(
                 "WARNING".equals(status) ? Color.rgb(255, 184, 77)
                 : "PASS".equals(status) ? Color.rgb(91, 205, 133)
@@ -931,14 +1074,14 @@ public class MainActivity extends Activity {
         card.addView(title);
 
         TextView description = new TextView(this);
-        description.setText(detail);
+        description.setText(trDeviceAudit(detail));
         description.setTextColor(Color.WHITE);
         description.setTextSize(13);
         description.setPadding(0, dp(9), 0, dp(7));
         card.addView(description);
 
         TextView advice = new TextView(this);
-        advice.setText("RECOMMENDATION\n" + recommendation);
+        advice.setText(trDeviceAudit("RECOMMENDATION\n") + trDeviceAudit(recommendation));
         advice.setTextColor(SILVER);
         advice.setTextSize(11);
         card.addView(advice);
@@ -1103,6 +1246,7 @@ public class MainActivity extends Activity {
     }
 
     private void addAssessmentCard(String heading, String content) {
+        heading = tr(heading);
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(16), dp(14), dp(16), dp(14));
@@ -1132,14 +1276,14 @@ public class MainActivity extends Activity {
 
     private void showSettingsPage() {
         TextView heading = new TextView(this);
-        heading.setText("SYSTEM\nSETTINGS");
+        heading.setText(tr("SYSTEM\nSETTINGS"));
         heading.setTextColor(Color.WHITE);
         heading.setTextSize(27);
         heading.setTypeface(null, Typeface.BOLD);
         root.addView(heading);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText("PIGEON SECURITY TOOLKIT  •  CONFIGURATION");
+        subtitle.setText(tr("PIGEON SECURITY TOOLKIT  •  CONFIGURATION"));
         subtitle.setTextColor(SILVER);
         subtitle.setTextSize(10);
         subtitle.setLetterSpacing(0.10f);
@@ -1153,28 +1297,28 @@ public class MainActivity extends Activity {
         updateCard.setPadding(dp(16), dp(16), dp(16), dp(16));
 
         TextView updateTitle = new TextView(this);
-        updateTitle.setText("APPLICATION UPDATE");
+        updateTitle.setText(tr("APPLICATION UPDATE"));
         updateTitle.setTextColor(Color.WHITE);
         updateTitle.setTextSize(14);
         updateTitle.setTypeface(null, Typeface.BOLD);
         updateCard.addView(updateTitle);
 
         TextView installedVersion = new TextView(this);
-        installedVersion.setText("INSTALLED VERSION  " + getAppVersion());
+        installedVersion.setText(tr("INSTALLED VERSION") + "  " + getAppVersion());
         installedVersion.setTextColor(SILVER);
         installedVersion.setTextSize(11);
         installedVersion.setPadding(0, dp(8), 0, dp(12));
         updateCard.addView(installedVersion);
 
         updateStatus = new TextView(this);
-        updateStatus.setText("Tap below to check for the latest release.");
+        updateStatus.setText(tr("Tap below to check for the latest release."));
         updateStatus.setTextColor(SILVER);
         updateStatus.setTextSize(11);
         updateStatus.setPadding(0, 0, 0, dp(12));
         updateCard.addView(updateStatus);
 
         Button updateButton = new Button(this);
-        updateButton.setText("CHECK FOR UPDATES");
+        updateButton.setText(tr("CHECK FOR UPDATES"));
         updateButton.setTextColor(Color.BLACK);
         updateButton.setTextSize(11);
         updateButton.setTypeface(null, Typeface.BOLD);
@@ -1193,29 +1337,34 @@ public class MainActivity extends Activity {
         languageCard.setPadding(dp(16), dp(15), dp(16), dp(15));
 
         TextView languageStatus = new TextView(this);
-        languageStatus.setText("CURRENT LANGUAGE");
+        languageStatus.setText(tr("CURRENT LANGUAGE"));
         languageStatus.setTextColor(SILVER);
         languageStatus.setTextSize(10);
         languageStatus.setTypeface(null, Typeface.BOLD);
         languageCard.addView(languageStatus);
 
-        TextView english = new TextView(this);
-        english.setText("ENGLISH  •  ACTIVE");
-        english.setTextColor(Color.WHITE);
-        english.setTextSize(14);
-        english.setTypeface(null, Typeface.BOLD);
-        english.setPadding(0, dp(9), 0, dp(8));
-        languageCard.addView(english);
+        TextView selectedLanguage = new TextView(this);
+        selectedLanguage.setText(getLanguageName(currentLanguage));
+        selectedLanguage.setTextColor(Color.WHITE);
+        selectedLanguage.setTextSize(15);
+        selectedLanguage.setTypeface(null, Typeface.BOLD);
+        selectedLanguage.setPadding(0, dp(9), 0, dp(8));
+        languageCard.addView(selectedLanguage);
 
-        TextView translations = new TextView(this);
-        translations.setText(
-            "Kiswahili and French translations are not yet available. " +
-            "English remains the active language in this release."
+        TextView languageDescription = new TextView(this);
+        languageDescription.setText(tr("Choose the language used by the app."));
+        languageDescription.setTextColor(SILVER);
+        languageDescription.setTextSize(11);
+        languageCard.addView(languageDescription);
+
+        Button chooseLanguage = new Button(this);
+        chooseLanguage.setText(tr("CHANGE LANGUAGE"));
+        chooseLanguage.setTextColor(Color.WHITE);
+        chooseLanguage.setBackgroundTintList(
+            android.content.res.ColorStateList.valueOf(PANEL)
         );
-        translations.setTextColor(SILVER);
-        translations.setTextSize(11);
-        translations.setLineSpacing(dp(3), 1.0f);
-        languageCard.addView(translations);
+        languageCard.addView(chooseLanguage);
+        chooseLanguage.setOnClickListener(v -> showLanguageDialog());
 
         root.addView(languageCard, dashboardMargins());
 
@@ -1223,9 +1372,7 @@ public class MainActivity extends Activity {
         section("DOCUMENTS & NOTICES");
 
         TextView documentIntro = new TextView(this);
-        documentIntro.setText(
-            "Read or save the official Pigeon Security Toolkit documents."
-        );
+        documentIntro.setText(tr("Read or save the official Pigeon Security Toolkit documents."));
         documentIntro.setTextColor(SILVER);
         documentIntro.setTextSize(11);
         documentIntro.setPadding(0, 0, 0, dp(12));
@@ -1233,28 +1380,28 @@ public class MainActivity extends Activity {
 
         addPstDocumentCard(
             "SECURITY & PRIVACY NOTICE",
-            "Information about app data, scan history and network connections.",
+            tr("Information about app data, scan history and network connections."),
             "documents/01-Security-and-Privacy-Notice.pdf",
             "PST-Security-and-Privacy-Notice.pdf"
         );
 
         addPstDocumentCard(
             "TERMS OF USE",
-            "Rules and responsibilities for using the toolkit.",
+            tr("Rules and responsibilities for using the toolkit."),
             "documents/02-Terms-of-Use.pdf",
             "PST-Terms-of-Use.pdf"
         );
 
         addPstDocumentCard(
             "SECURITY DISCLAIMER",
-            "Limitations of scan results and safe testing guidance.",
+            tr("Limitations of scan results and safe testing guidance."),
             "documents/03-Security-Disclaimer.pdf",
             "PST-Security-Disclaimer.pdf"
         );
 
         addPstDocumentCard(
             "USER GUIDE",
-            "Instructions for the toolkit's security features.",
+            tr("Instructions for the toolkit's security features."),
             "documents/04-User-Guide.pdf",
             "PST-User-Guide.pdf"
         );
@@ -1286,8 +1433,7 @@ public class MainActivity extends Activity {
 
         TextView securityText = new TextView(this);
         securityText.setText(
-            "Only inspect systems you own or have explicit permission to test. " +
-            "Protect exported reports and verify important findings independently."
+            tr("Only inspect systems you own or have explicit permission to test. Protect exported reports and verify important findings independently.")
         );
         securityText.setTextColor(SILVER);
         securityText.setTextSize(12);
@@ -1306,8 +1452,8 @@ public class MainActivity extends Activity {
         about.setText(
             "PIGEON SECURITY TOOLKIT\n" +
             "PIGEON TECHIES\n\n" +
-            "ANDROID EDITION\n" +
-            "VERSION " + getAppVersion() + "\n\n" +
+            tr("ANDROID EDITION") + "\n" +
+            tr("VERSION") + " " + getAppVersion() + "\n\n" +
             "pigeontechies.com"
         );
         about.setTextColor(SILVER);
@@ -1328,21 +1474,21 @@ public class MainActivity extends Activity {
         card.setPadding(dp(15), dp(14), dp(15), dp(14));
 
         TextView name = new TextView(this);
-        name.setText(title);
+        name.setText(tr(title));
         name.setTextColor(Color.WHITE);
         name.setTextSize(12);
         name.setTypeface(null, Typeface.BOLD);
         card.addView(name);
 
         TextView details = new TextView(this);
-        details.setText(description);
+        details.setText(tr(description));
         details.setTextColor(SILVER);
         details.setTextSize(10);
         details.setPadding(0, dp(6), 0, dp(11));
         card.addView(details);
 
         Button download = new Button(this);
-        download.setText("DOWNLOAD / OPEN PDF");
+        download.setText(tr("DOWNLOAD / OPEN PDF"));
         download.setTextColor(Color.BLACK);
         download.setTextSize(10);
         download.setTypeface(null, Typeface.BOLD);
@@ -1489,7 +1635,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < labels.length; i++) {
             final int selected = i;
             TextView tab = new TextView(this);
-            tab.setText(labels[i]);
+            tab.setText(tr(labels[i]));
             tab.setTextSize(10);
             tab.setGravity(Gravity.CENTER);
             tab.setTypeface(null, Typeface.BOLD);
@@ -1506,7 +1652,7 @@ public class MainActivity extends Activity {
         if (updateCheckInProgress) return;
 
         updateCheckInProgress = true;
-        updateStatus.setText("Checking for updates...");
+        updateStatus.setText(tr("Checking for updates..."));
 
         executor.execute(() -> {
             HttpURLConnection connection = null;
@@ -1548,7 +1694,7 @@ public class MainActivity extends Activity {
 
                 if (latestCode <= currentCode) {
                     runOnUiThread(() -> {
-                        updateStatus.setText("PST is up to date. Version " +
+                        updateStatus.setText(tr("PST is up to date. Version ") +
                             getAppVersion());
                         updateCheckInProgress = false;
                     });
@@ -1556,13 +1702,13 @@ public class MainActivity extends Activity {
                 }
 
                 runOnUiThread(() -> {
-                    updateStatus.setText("Update available: " + latestName);
+                    updateStatus.setText(tr("Update available: ") + latestName);
                     new AlertDialog.Builder(this)
-                        .setTitle("PST update available")
-                        .setMessage("Version " + latestName + "\n\n" + notes +
-                            "\n\nDownload and verify this update?")
-                        .setNegativeButton("Later", (dialog, which) -> {})
-                        .setPositiveButton("Download", (dialog, which) ->
+                        .setTitle(tr("PST update available"))
+                        .setMessage(tr("Version ") + latestName + "\n\n" + notes +
+                            tr("\n\nDownload and verify this update?"))
+                        .setNegativeButton(tr("Later"), (dialog, which) -> {})
+                        .setPositiveButton(tr("Download"), (dialog, which) ->
                             downloadUpdate(apkUrl, checksum))
                         .show();
                     updateCheckInProgress = false;
@@ -1570,7 +1716,7 @@ public class MainActivity extends Activity {
 
             } catch (Exception e) {
                 runOnUiThread(() -> {
-                    updateStatus.setText("Update check failed: " + e.getMessage());
+                    updateStatus.setText(tr("Update check failed: ") + e.getMessage());
                     updateCheckInProgress = false;
                 });
             } finally {
@@ -1868,9 +2014,697 @@ public class MainActivity extends Activity {
         }
     }
 
+
+    private String getLanguageName(String code) {
+        switch (code) {
+            case "sw": return "Kiswahili";
+            case "zh": return "简体中文";
+            case "fr": return "Français";
+            default: return "English";
+        }
+    }
+
+    private void showLanguageDialog() {
+        String[] names = {"English", "Kiswahili", "简体中文", "Français"};
+        String[] codes = {"en", "sw", "zh", "fr"};
+
+        new AlertDialog.Builder(this)
+            .setTitle(tr("SELECT LANGUAGE"))
+            .setSingleChoiceItems(names, getLanguageIndex(), (dialog, which) -> {
+                currentLanguage = codes[which];
+                getSharedPreferences("pst_preferences", MODE_PRIVATE)
+                    .edit().putString("language", currentLanguage).apply();
+                dialog.dismiss();
+                showPage(currentPage);
+            })
+            .setNegativeButton(tr("CANCEL"), null)
+            .show();
+    }
+
+    private int getLanguageIndex() {
+        switch (currentLanguage) {
+            case "sw": return 1;
+            case "zh": return 2;
+            case "fr": return 3;
+            default: return 0;
+        }
+    }
+
+    private String tr(String text) {
+        if (text == null || "en".equals(currentLanguage)) return text;
+        String extended = trExtended(text);
+        if (extended != null) return extended;
+
+        switch (currentLanguage) {
+            case "sw":
+                switch (text) {
+                    case "HOME": return "NYUMBANI";
+                    case "TOOLS": return "ZANA";
+                    case "REPORTS": return "RIPOTI";
+                    case "SETTINGS": return "MIPANGILIO";
+                    case "LANGUAGE": return "LUGHA";
+                    case "CURRENT LANGUAGE": return "LUGHA YA SASA";
+                    case "CHANGE LANGUAGE": return "BADILISHA LUGHA";
+                    case "SELECT LANGUAGE": return "CHAGUA LUGHA";
+                    case "CANCEL": return "GHAIRI";
+                    case "SYSTEM STATUS": return "HALI YA MFUMO";
+                    case "SECURITY OPERATIONS": return "SHUGHULI ZA USALAMA";
+                    case "QUICK ACCESS": return "UFIKIAJI WA HARAKA";
+                    case "DEVICE SECURITY AUDIT": return "UKAGUZI WA USALAMA WA KIFAA";
+                    case "VIEW REPORTS & SCAN HISTORY": return "ANGALIA RIPOTI NA HISTORIA";
+                    case "SETTINGS & LANGUAGE": return "MIPANGILIO NA LUGHA";
+                    case "SOFTWARE UPDATES": return "MASASISHO YA PROGRAMU";
+                    case "CHECK FOR UPDATES": return "TAFUTA MASASISHO";
+                    case "TARGET CONFIGURATION": return "MIPANGILIO YA LENGO";
+                    case "WEBSITE SECURITY": return "USALAMA WA TOVUTI";
+                    case "FILE INTEGRITY": return "UHAKIKI WA FAILI";
+                    case "INSPECTION OUTPUT": return "MATOKEO YA UKAGUZI";
+                    case "LIVE RESULTS": return "MATOKEO YA SASA";
+                    case "DEVICE SECURITY": return "USALAMA WA KIFAA";
+                    case "RUN DEVICE SECURITY AUDIT": return "ANZISHA UKAGUZI WA KIFAA";
+                    case "BACK TO DASHBOARD": return "RUDI KWENYE DASHIBODI";
+                    case "AUDIT RESULTS": return "MATOKEO YA UKAGUZI";
+                    case "RECOMMENDATION": return "PENDEKEZO";
+                    case "SAVE CURRENT SCAN": return "HIFADHI UCHUNGUZI WA SASA";
+                    case "VIEW SCAN HISTORY": return "ANGALIA HISTORIA YA UCHUNGUZI";
+                    case "VIEW SAVED SCAN": return "ANGALIA UCHUNGUZI ULIOHIFADHIWA";
+                    case "COMPARE TWO SCANS": return "LINGANISHA UCHUNGUZI MIWILI";
+                    case "REPORT EXPORT": return "KUTOA RIPOTI";
+                    case "GENERATE PDF REPORT": return "TENGENEZA RIPOTI YA PDF";
+                    case "DOCUMENTS & NOTICES": return "NYARAKA NA TAARIFA";
+                    case "APP PREFERENCES": return "MAPENDELEO YA PROGRAMU";
+                    case "RESPONSIBLE USE": return "MATUMIZI YENYE UWAKILI";
+                    case "ABOUT PIGEON TECHIES": return "KUHUSU PIGEON TECHIES";
+                    case "Choose the language used by the app.": return "Chagua lugha itakayotumiwa na programu.";
+                    default: return text;
+                }
+
+            case "zh":
+                switch (text) {
+                    case "HOME": return "首页";
+                    case "TOOLS": return "工具";
+                    case "REPORTS": return "报告";
+                    case "SETTINGS": return "设置";
+                    case "LANGUAGE": return "语言";
+                    case "CURRENT LANGUAGE": return "当前语言";
+                    case "CHANGE LANGUAGE": return "更改语言";
+                    case "SELECT LANGUAGE": return "选择语言";
+                    case "CANCEL": return "取消";
+                    case "SYSTEM STATUS": return "系统状态";
+                    case "SECURITY OPERATIONS": return "安全操作";
+                    case "QUICK ACCESS": return "快速访问";
+                    case "DEVICE SECURITY AUDIT": return "设备安全审计";
+                    case "VIEW REPORTS & SCAN HISTORY": return "查看报告和扫描历史";
+                    case "SETTINGS & LANGUAGE": return "设置和语言";
+                    case "SOFTWARE UPDATES": return "软件更新";
+                    case "CHECK FOR UPDATES": return "检查更新";
+                    case "TARGET CONFIGURATION": return "目标配置";
+                    case "WEBSITE SECURITY": return "网站安全";
+                    case "FILE INTEGRITY": return "文件完整性";
+                    case "INSPECTION OUTPUT": return "检测结果";
+                    case "LIVE RESULTS": return "实时结果";
+                    case "DEVICE SECURITY": return "设备安全";
+                    case "RUN DEVICE SECURITY AUDIT": return "运行设备安全审计";
+                    case "BACK TO DASHBOARD": return "返回仪表板";
+                    case "AUDIT RESULTS": return "审计结果";
+                    case "RECOMMENDATION": return "建议";
+                    case "SAVE CURRENT SCAN": return "保存当前扫描";
+                    case "VIEW SCAN HISTORY": return "查看扫描历史";
+                    case "VIEW SAVED SCAN": return "查看已保存的扫描";
+                    case "COMPARE TWO SCANS": return "比较两次扫描";
+                    case "REPORT EXPORT": return "报告导出";
+                    case "GENERATE PDF REPORT": return "生成 PDF 报告";
+                    case "DOCUMENTS & NOTICES": return "文档和通知";
+                    case "APP PREFERENCES": return "应用偏好设置";
+                    case "RESPONSIBLE USE": return "负责任地使用";
+                    case "ABOUT PIGEON TECHIES": return "关于 PIGEON TECHIES";
+                    case "Choose the language used by the app.": return "选择应用使用的语言。";
+                    default: return text;
+                }
+
+            case "fr":
+                switch (text) {
+                    case "HOME": return "ACCUEIL";
+                    case "TOOLS": return "OUTILS";
+                    case "REPORTS": return "RAPPORTS";
+                    case "SETTINGS": return "PARAMÈTRES";
+                    case "LANGUAGE": return "LANGUE";
+                    case "CURRENT LANGUAGE": return "LANGUE ACTUELLE";
+                    case "CHANGE LANGUAGE": return "CHANGER DE LANGUE";
+                    case "SELECT LANGUAGE": return "CHOISIR LA LANGUE";
+                    case "CANCEL": return "ANNULER";
+                    case "SYSTEM STATUS": return "ÉTAT DU SYSTÈME";
+                    case "SECURITY OPERATIONS": return "OPÉRATIONS DE SÉCURITÉ";
+                    case "QUICK ACCESS": return "ACCÈS RAPIDE";
+                    case "DEVICE SECURITY AUDIT": return "AUDIT DE SÉCURITÉ DE L'APPAREIL";
+                    case "VIEW REPORTS & SCAN HISTORY": return "VOIR LES RAPPORTS ET L'HISTORIQUE";
+                    case "SETTINGS & LANGUAGE": return "PARAMÈTRES ET LANGUE";
+                    case "SOFTWARE UPDATES": return "MISES À JOUR LOGICIELLES";
+                    case "CHECK FOR UPDATES": return "RECHERCHER DES MISES À JOUR";
+                    case "TARGET CONFIGURATION": return "CONFIGURATION DE LA CIBLE";
+                    case "WEBSITE SECURITY": return "SÉCURITÉ DU SITE WEB";
+                    case "FILE INTEGRITY": return "INTÉGRITÉ DES FICHIERS";
+                    case "INSPECTION OUTPUT": return "RÉSULTATS DE L'INSPECTION";
+                    case "LIVE RESULTS": return "RÉSULTATS EN DIRECT";
+                    case "DEVICE SECURITY": return "SÉCURITÉ DE L'APPAREIL";
+                    case "RUN DEVICE SECURITY AUDIT": return "LANCER L'AUDIT DE SÉCURITÉ";
+                    case "BACK TO DASHBOARD": return "RETOUR AU TABLEAU DE BORD";
+                    case "AUDIT RESULTS": return "RÉSULTATS DE L'AUDIT";
+                    case "RECOMMENDATION": return "RECOMMANDATION";
+                    case "SAVE CURRENT SCAN": return "ENREGISTRER L'ANALYSE";
+                    case "VIEW SCAN HISTORY": return "VOIR L'HISTORIQUE DES ANALYSES";
+                    case "VIEW SAVED SCAN": return "VOIR L'ANALYSE ENREGISTRÉE";
+                    case "COMPARE TWO SCANS": return "COMPARER DEUX ANALYSES";
+                    case "REPORT EXPORT": return "EXPORTATION DU RAPPORT";
+                    case "GENERATE PDF REPORT": return "GÉNÉRER UN RAPPORT PDF";
+                    case "DOCUMENTS & NOTICES": return "DOCUMENTS ET AVIS";
+                    case "APP PREFERENCES": return "PRÉFÉRENCES DE L'APPLICATION";
+                    case "RESPONSIBLE USE": return "UTILISATION RESPONSABLE";
+                    case "ABOUT PIGEON TECHIES": return "À PROPOS DE PIGEON TECHIES";
+                    case "Choose the language used by the app.": return "Choisissez la langue utilisée par l'application.";
+                    default: return text;
+                }
+            default:
+                return text;
+        }
+    }
+
+
+    private String trExtended(String text) {
+        switch (currentLanguage) {
+            case "sw":
+                switch (text) {
+                    case "SECURITY\nCOMMAND CENTRE": return "KITUO CHA\nUSALAMA";
+                    case "SECURITY OVERVIEW": return "MUHTASARI WA USALAMA";
+                    case "Your security workspace": return "Eneo lako la kazi la usalama";
+                    case "Inspect websites, examine network services and verify file integrity.": return "Kagua tovuti, huduma za mtandao na uadilifu wa faili.";
+                    case "TOOLKIT READY": return "ZANA TAYARI";
+                    case "PST SECURITY MODULES": return "VIFAA VYA USALAMA VYA PST";
+                    case "SECURITY OPERATIONS": return "SHUGHULI ZA USALAMA";
+                    case "DNS INSPECTOR": return "KIKAGUZI CHA DNS";
+                    case "Domain and DNS lookup": return "Ukaguzi wa kikoa na DNS";
+                    case "SSL / TLS": return "SSL / TLS";
+                    case "Website certificate checks": return "Ukaguzi wa cheti cha tovuti";
+                    case "PORT SCANNER": return "KIKAGUZI CHA BANDARI";
+                    case "Common TCP ports": return "Bandari za kawaida za TCP";
+                    case "FILE INTEGRITY": return "UHAKIKI WA FAILI";
+                    case "SHA-256 verification": return "Uthibitishaji wa SHA-256";
+                    case "SYSTEM READY\n\nSelect an inspection tool to begin.": return "MFUMO TAYARI\n\nChagua zana ya ukaguzi ili kuanza.";
+                    case "INSPECTION TOOLS  •  ANDROID EDITION": return "ZANA ZA UKAGUZI • TOLEO LA ANDROID";
+                    case "DOMAIN / HOSTNAME": return "KIKOA / JINA LA MWENYEJI";
+                    case "Only inspect systems you own or have permission to test.": return "Kagua mifumo unayomiliki au uliyopewa ruhusa kuijaribu pekee.";
+                    case "DNS LOOKUP": return "UKAGUZI WA DNS";
+                    case "Inspect domain name resolution": return "Kagua utatuzi wa majina ya vikoa";
+                    case "WEBSITE SECURITY AUDIT": return "UKAGUZI WA USALAMA WA TOVUTI";
+                    case "Review available website security headers": return "Kagua vichwa vya usalama vya tovuti";
+                    case "SSL / TLS INSPECTION": return "UKAGUZI WA SSL / TLS";
+                    case "Examine the website certificate and connection": return "Chunguza cheti na muunganisho wa tovuti";
+                    case "TCP PORT SCANNER": return "KIKAGUZI CHA BANDARI ZA TCP";
+                    case "Check common TCP ports on the target": return "Kagua bandari za kawaida za TCP kwenye lengo";
+                    case "SUBDOMAIN DISCOVERY": return "UGUNDUZI WA SUBDOMAIN";
+                    case "Discover registered subdomains and verify DNS resolution": return "Gundua subdomain zilizosajiliwa na uthibitishe DNS";
+                    case "XSS REFLECTION CHECK": return "UKAGUZI WA XSS";
+                    case "Check URL parameters using safe inert markers": return "Kagua vigezo vya URL kwa alama salama";
+                    case "Calculate a file's cryptographic fingerprint to help verify its integrity.": return "Hesabu alama ya kriptografia ya faili ili kuthibitisha uadilifu wake.";
+                    case "SELECT FILE  /  CALCULATE HASH": return "CHAGUA FAILI / HESABU HASH";
+                    case "SHA-256 CHECKSUM": return "KIKAGUA CHA SHA-256";
+                    case "Calculating SHA-256...": return "Inahesabu SHA-256...";
+                    case "FILE SHA-256\n\n": return "SHA-256 YA FAILI\n\n";
+                    case "FILE HASH FAILED\n\n": return "HESABU YA HASH YA FAILI IMESHINDWA\n\n";
+                    case "Unified assessment imported successfully.": return "Tathmini ya usalama imeingizwa kikamilifu.";
+                    case "Import failed": return "Uingizaji umeshindwa";
+                    case "Invalid assessment report. Required fields are missing.": return "Ripoti ya tathmini si sahihi. Sehemu zinazohitajika hazipo.";
+                    case "Run a security scan first.": return "Anzisha ukaguzi wa usalama kwanza.";
+                    case "Cannot open PDF save dialog: ": return "Haiwezi kufungua dirisha la kuhifadhi PDF: ";
+                    case "Cannot open destination file.": return "Haiwezi kufungua faili lengwa.";
+                    case "Professional PDF report saved successfully.": return "Ripoti ya PDF imehifadhiwa kikamilifu.";
+                    case "PDF export failed: ": return "Utoaji wa PDF umeshindwa: ";
+                    case "OK": return "SAWA";
+
+                    case "REPORT EXPORT": return "UTOAJI WA RIPOTI";
+                    case "IMPORT UNIFIED ASSESSMENT": return "INGIZA TATHMINI YA USALAMA";
+                    case "UNIFIED SECURITY ASSESSMENT": return "TATHMINI YA USALAMA";
+                    case "ASSESSMENT COVERAGE": return "WIGO WA TATHMINI";
+                    case "FINDINGS BY SEVERITY": return "MATOKEO KWA KIWANGO CHA UKALI";
+                    case "SERVICE OBSERVATIONS": return "UCHUNGUZI WA HUDUMA";
+                    case "SYSTEM\\nSETTINGS": return "MIPANGILIO\\nYA MFUMO";
+                    case "APPLICATION UPDATE": return "SASISHO LA PROGRAMU";
+                    case "INSTALLED VERSION": return "TOLEO LILILOSAKINISHWA";
+                    case "Tap below to check for the latest release.": return "Bonyeza hapa chini kutafuta toleo jipya.";
+                    case "Read or save the official Pigeon Security Toolkit documents.": return "Soma au hifadhi nyaraka rasmi za Pigeon Security Toolkit.";
+                    case "Information about app data, scan history and network connections.": return "Maelezo kuhusu data ya programu, historia ya ukaguzi na miunganisho ya mtandao.";
+                    case "Rules and responsibilities for using the toolkit.": return "Sheria na wajibu wa kutumia kifurushi hiki.";
+                    case "Limitations of scan results and safe testing guidance.": return "Mipaka ya matokeo ya ukaguzi na mwongozo wa majaribio salama.";
+                    case "Instructions for the toolkit's security features.": return "Maelekezo ya kutumia vipengele vya usalama vya kifurushi hiki.";
+                    case "SECURITY & PRIVACY NOTICE": return "ILANI YA USALAMA NA FARAGHA";
+                    case "TERMS OF USE": return "MASHARTI YA MATUMIZI";
+                    case "SECURITY DISCLAIMER": return "KANUSHO LA USALAMA";
+                    case "USER GUIDE": return "MWONGOZO WA MTUMIAJI";
+                    case "ANDROID APP PERMISSIONS": return "RUHUSA ZA PROGRAMU YA ANDROID";
+                    case "VISIT PIGEON TECHIES WEBSITE": return "TEMBELEA TOVUTI YA PIGEON TECHIES";
+                    case "DOWNLOAD / OPEN PDF": return "PAKUA / FUNGUA PDF";
+
+                    case "PIGEON SECURITY TOOLKIT  •  CONFIGURATION": return "PIGEON SECURITY TOOLKIT • MIPANGILIO";
+                    case "Only inspect systems you own or have explicit permission to test. Protect exported reports and verify important findings independently.": return "Kagua mifumo unayomiliki au uliyopewa ruhusa wazi kuijaribu pekee. Linda ripoti ulizohifadhi na uthibitishe matokeo muhimu kwa kujitegemea.";
+                    case "ANDROID EDITION": return "TOLEO LA ANDROID";
+                    case "PIGEON TECHIES": return "PIGEON TECHIES";
+                    case "VERSION": return "TOLEO";
+                    case "EXECUTIVE SUMMARY": return "MUHTASARI WA KIUTENDAJI";
+                    case "OVERALL STATUS: ": return "HALI YA JUMLA: ";
+                    case "Modules completed: ": return "Moduli zilizokamilika: ";
+                    case "Modules failed: ": return "Moduli zilizoshindwa: ";
+                    case "Modules partial: ": return "Moduli zilizokamilika kwa sehemu: ";
+                    case "Not assessed: ": return "Hazijatathminiwa: ";
+                    case "Total findings: ": return "Jumla ya matokeo: ";
+                    case "Service observations: ": return "Uchunguzi wa huduma: ";
+                    case "Assessment status: ": return "Hali ya tathmini: ";
+                    case "Finding ID: ": return "Kitambulisho cha matokeo: ";
+                    case "Module: ": return "Moduli: ";
+                    case "DETAILS\n": return "MAELEZO\n";
+                    case "RECOMMENDED ACTION\n": return "HATUA INAYOPENDEKEZWA\n";
+                    case "Service: ": return "Huduma: ";
+                    case "Port: ": return "Bandari: ";
+                    case "State: ": return "Hali: ";
+                    case "Verified: ": return "Imethibitishwa: ";
+                    case "Yes": return "Ndiyo";
+                    case "No": return "Hapana";
+                    case "Response time: ": return "Muda wa majibu: ";
+                    case "NETWORK SERVICE": return "HUDUMA YA MTANDAO";
+                    case "REPORT INTERPRETATION": return "UFAFANUZI WA RIPOTI";
+                    case "Checking for updates...": return "Inatafuta masasisho...";
+                    case "PST is up to date. Version ": return "PST imesasishwa. Toleo ";
+                    case "Update available: ": return "Sasisho linapatikana: ";
+                    case "PST update available": return "Sasisho la PST linapatikana";
+                    case "Version ": return "Toleo ";
+                    case "\n\nDownload and verify this update?": return "\n\nPakua na uthibitishe sasisho hili?";
+                    case "Later": return "Baadaye";
+                    case "Download": return "Pakua";
+                    case "Update check failed: ": return "Ukaguzi wa sasisho umeshindwa: ";
+                    case "No structured scan report available yet.": return "Hakuna ripoti ya uchanganuzi iliyopo bado.";
+                    case "Saving scan": return "Inahifadhi uchanganuzi";
+                    case "SCAN SAVED SUCCESSFULLY\n\n": return "UCHANGANUZI UMEHIFADHIWA\n\n";
+                    case "History ID: #": return "Kitambulisho cha historia: #";
+                    case "Target: ": return "Lengo: ";
+                    case "Type: ": return "Aina: ";
+                    case "SAVE FAILED\n\n": return "UHIFADHI UMESHINDWA\n\n";
+                    case "Loading scan history": return "Inapakia historia ya uchanganuzi";
+                    case "SCAN HISTORY": return "HISTORIA YA UCHANGANUZI";
+                    case "No saved scans yet.": return "Hakuna uchanganuzi uliohifadhiwa bado.";
+                    case "PIGEON SECURITY TOOLKIT\n": return "PIGEON SECURITY TOOLKIT\n";
+                    case "ID: #": return "Kitambulisho: #";
+                    case "Date: ": return "Tarehe: ";
+                    case "HISTORY ERROR\n\n": return "HITILAFU YA HISTORIA\n\n";
+                    case "Enter saved scan ID": return "Weka kitambulisho cha uchanganuzi";
+                    case "VIEW SAVED SCAN": return "ANGALIA UCHANGANUZI ULIOHIFADHIWA";
+                    case "CANCEL": return "GHAIRI";
+                    case "VIEW": return "ANGALIA";
+                    case "Enter a valid scan ID.": return "Weka kitambulisho sahihi cha uchanganuzi.";
+                    case "Loading saved scan": return "Inapakia uchanganuzi uliohifadhiwa";
+                    case "SAVED SECURITY REPORT\n\n": return "RIPOTI YA USALAMA ILIYOHIFADHIWA\n\n";
+                    case "SCAN NOT FOUND\n\n": return "UCHANGANUZI HAUJAPATIKANA\n\n";
+                    case "Older scan ID": return "Kitambulisho cha uchanganuzi wa zamani";
+                    case "Newer scan ID": return "Kitambulisho cha uchanganuzi mpya";
+                    case "COMPARE SECURITY REPORTS": return "LINGANISHA RIPOTI ZA USALAMA";
+                    case "COMPARE": return "LINGANISHA";
+                    case "Choose two different scan IDs.": return "Chagua vitambulisho viwili tofauti vya uchanganuzi.";
+                    case "Enter two valid scan IDs.": return "Weka vitambulisho viwili sahihi vya uchanganuzi.";
+                    case "Comparing security reports": return "Inalinganisha ripoti za usalama";
+                    case "TCP PORT SCAN": return "UCHUNGUZI WA BANDARI ZA TCP";
+                    case "Resolved IP: ": return "IP Iliyotambuliwa: ";
+                    case "Ports checked: ": return "Bandari Zilizokaguliwa: ";
+                    case "No open ports found in the selected list.\n": return "Hakuna bandari zilizo wazi zilizopatikana kwenye orodha iliyochaguliwa.\n";
+                    case "\nOnly scan systems you own or are authorized to assess.": return "\nChunguza mifumo unayomiliki au uliyoidhinishwa kuikagua.";
+                    case "TCP PORT SCAN FAILED\n\n": return "UCHUNGUZI WA BANDARI ZA TCP UMESHINDWA\n\n";
+                    case "SAFE XSS REFLECTION CHECK\n\n": return "UKAGUZI SALAMA WA UAKISI WA XSS\n\n";
+                    case "Parameters tested: ": return "Vigezo vilivyojaribiwa: ";
+                    case "Reflected parameters: ": return "Vigezo vilivyoakisiwa: ";
+                    case "Parameter: ": return "Kigezo: ";
+                    case "Result: ": return "Matokeo: ";
+                    case "HTTP: ": return "HTTP: ";
+                    case "XSS CHECK FAILED\n\n": return "UKAGUZI WA XSS UMESHINDWA\n\n";
+                    case "SUBDOMAIN DISCOVERY\n\n": return "UGUNDUZI WA SUBDOMAIN\n\n";
+                    case "Discovered: ": return "Zilizogunduliwa: ";
+                    case "\nDNS: ": return "\nDNS: ";
+                    case "TAKEOVER RISK: ": return "HATARI YA KUTWAA: ";
+                    case "\nSeverity: ": return "\nUkali: ";
+                    case "\nEvidence: ": return "\nUshahidi: ";
+                    case "Recommendation: ": return "Pendekezo: ";
+                    case "\nNOTICE: Historical certificate records ": return "\nTAARIFA: Rekodi za zamani za vyeti ";
+                    case "do not prove current ownership or vulnerability.": return "hazithibitishi umiliki wa sasa au udhaifu wa usalama.";
+                    case "SUBDOMAIN DISCOVERY FAILED\n\n": return "UGUNDUZI WA SUBDOMAIN UMESHINDWA\n\n";
+                    case "SSL / TLS INSPECTION\n\n": return "UKAGUZI WA SSL / TLS\n\n";
+                    case "Domain: ": return "Kikoa: ";
+                    case "\nCipher suite: ": return "\nKifurushi cha usimbaji: ";
+                    case "\nCertificate subject:\n": return "\nMada ya cheti:\n";
+                    case "\n\nIssuer:\n": return "\n\nMtoaji:\n";
+                    case "\n\nValid from: ": return "\n\nHalali kuanzia: ";
+                    case "\nValid until: ": return "\nHalali hadi: ";
+                    case "SSL INSPECTION FAILED\n\n": return "UKAGUZI WA SSL UMESHINDWA\n\n";
+                }
+                break;
+            case "zh":
+                switch (text) {
+                    case "SECURITY\nCOMMAND CENTRE": return "安全\n指挥中心";
+                    case "SECURITY OVERVIEW": return "安全概览";
+                    case "Your security workspace": return "您的安全工作区";
+                    case "Inspect websites, examine network services and verify file integrity.": return "检查网站、网络服务并验证文件完整性。";
+                    case "TOOLKIT READY": return "工具包已就绪";
+                    case "PST SECURITY MODULES": return "PST 安全模块";
+                    case "DNS INSPECTOR": return "DNS 检查器";
+                    case "Domain and DNS lookup": return "域名和 DNS 查询";
+                    case "Website certificate checks": return "网站证书检查";
+                    case "PORT SCANNER": return "端口扫描器";
+                    case "Common TCP ports": return "常用 TCP 端口";
+                    case "FILE INTEGRITY": return "文件完整性";
+                    case "SHA-256 verification": return "SHA-256 验证";
+                    case "SYSTEM READY\n\nSelect an inspection tool to begin.": return "系统已就绪\n\n请选择检查工具开始。";
+                    case "INSPECTION TOOLS  •  ANDROID EDITION": return "检查工具 • ANDROID 版";
+                    case "DOMAIN / HOSTNAME": return "域名 / 主机名";
+                    case "Only inspect systems you own or have permission to test.": return "仅检查您拥有或获准测试的系统。";
+                    case "DNS LOOKUP": return "DNS 查询";
+                    case "Inspect domain name resolution": return "检查域名解析";
+                    case "WEBSITE SECURITY AUDIT": return "网站安全审计";
+                    case "Review available website security headers": return "检查网站安全响应头";
+                    case "SSL / TLS INSPECTION": return "SSL / TLS 检查";
+                    case "Examine the website certificate and connection": return "检查网站证书和连接";
+                    case "TCP PORT SCANNER": return "TCP 端口扫描器";
+                    case "Check common TCP ports on the target": return "检查目标上的常用 TCP 端口";
+                    case "SUBDOMAIN DISCOVERY": return "子域名发现";
+                    case "Discover registered subdomains and verify DNS resolution": return "发现已注册子域名并验证 DNS 解析";
+                    case "XSS REFLECTION CHECK": return "XSS 反射检查";
+                    case "Check URL parameters using safe inert markers": return "使用安全标记检查 URL 参数";
+                    case "Calculate a file's cryptographic fingerprint to help verify its integrity.": return "计算文件的加密指纹以验证其完整性。";
+                    case "SELECT FILE  /  CALCULATE HASH": return "选择文件 / 计算哈希";
+                    case "SHA-256 CHECKSUM": return "SHA-256 校验和";
+                    case "Calculating SHA-256...": return "正在计算 SHA-256...";
+                    case "FILE SHA-256\n\n": return "文件 SHA-256\n\n";
+                    case "FILE HASH FAILED\n\n": return "文件哈希计算失败\n\n";
+                    case "Unified assessment imported successfully.": return "综合安全评估已成功导入。";
+                    case "Import failed": return "导入失败";
+                    case "Invalid assessment report. Required fields are missing.": return "评估报告无效。缺少必需字段。";
+                    case "Run a security scan first.": return "请先运行安全扫描。";
+                    case "Cannot open PDF save dialog: ": return "无法打开 PDF 保存对话框：";
+                    case "Cannot open destination file.": return "无法打开目标文件。";
+                    case "Professional PDF report saved successfully.": return "专业 PDF 报告已成功保存。";
+                    case "PDF export failed: ": return "PDF 导出失败：";
+                    case "OK": return "确定";
+
+                    case "REPORT EXPORT": return "报告导出";
+                    case "IMPORT UNIFIED ASSESSMENT": return "导入综合安全评估";
+                    case "UNIFIED SECURITY ASSESSMENT": return "综合安全评估";
+                    case "ASSESSMENT COVERAGE": return "评估范围";
+                    case "FINDINGS BY SEVERITY": return "按严重程度分类的发现";
+                    case "SERVICE OBSERVATIONS": return "服务观察结果";
+                    case "SYSTEM\\nSETTINGS": return "系统\\n设置";
+                    case "APPLICATION UPDATE": return "应用更新";
+                    case "INSTALLED VERSION": return "已安装版本";
+                    case "Tap below to check for the latest release.": return "点击下方检查最新版本。";
+                    case "Read or save the official Pigeon Security Toolkit documents.": return "阅读或保存 Pigeon Security Toolkit 官方文档。";
+                    case "Information about app data, scan history and network connections.": return "有关应用数据、扫描历史和网络连接的信息。";
+                    case "Rules and responsibilities for using the toolkit.": return "使用此工具包的规则和责任。";
+                    case "Limitations of scan results and safe testing guidance.": return "扫描结果的局限性和安全测试指南。";
+                    case "Instructions for the toolkit's security features.": return "工具包安全功能的使用说明。";
+                    case "SECURITY & PRIVACY NOTICE": return "安全与隐私声明";
+                    case "TERMS OF USE": return "使用条款";
+                    case "SECURITY DISCLAIMER": return "安全免责声明";
+                    case "USER GUIDE": return "用户指南";
+                    case "ANDROID APP PERMISSIONS": return "Android 应用权限";
+                    case "VISIT PIGEON TECHIES WEBSITE": return "访问 Pigeon Techies 网站";
+                    case "DOWNLOAD / OPEN PDF": return "下载 / 打开 PDF";
+
+                    case "PIGEON SECURITY TOOLKIT  •  CONFIGURATION": return "PIGEON SECURITY TOOLKIT • 设置";
+                    case "Only inspect systems you own or have explicit permission to test. Protect exported reports and verify important findings independently.": return "仅检查您拥有或明确获准测试的系统。请保护导出的报告，并独立核实重要发现。";
+                    case "ANDROID EDITION": return "ANDROID 版";
+                    case "PIGEON TECHIES": return "PIGEON TECHIES";
+                    case "VERSION": return "版本";
+                    case "EXECUTIVE SUMMARY": return "执行摘要";
+                    case "OVERALL STATUS: ": return "总体状态：";
+                    case "Modules completed: ": return "已完成模块：";
+                    case "Modules failed: ": return "失败模块：";
+                    case "Modules partial: ": return "部分完成模块：";
+                    case "Not assessed: ": return "未评估：";
+                    case "Total findings: ": return "发现总数：";
+                    case "Service observations: ": return "服务观察：";
+                    case "Assessment status: ": return "评估状态：";
+                    case "Finding ID: ": return "发现编号：";
+                    case "Module: ": return "模块：";
+                    case "DETAILS\n": return "详情\n";
+                    case "RECOMMENDED ACTION\n": return "建议措施\n";
+                    case "Service: ": return "服务：";
+                    case "Port: ": return "端口：";
+                    case "State: ": return "状态：";
+                    case "Verified: ": return "已验证：";
+                    case "Yes": return "是";
+                    case "No": return "否";
+                    case "Response time: ": return "响应时间：";
+                    case "NETWORK SERVICE": return "网络服务";
+                    case "REPORT INTERPRETATION": return "报告解读";
+                    case "Checking for updates...": return "正在检查更新……";
+                    case "PST is up to date. Version ": return "PST 已是最新版本。版本 ";
+                    case "Update available: ": return "有可用更新：";
+                    case "PST update available": return "PST 有可用更新";
+                    case "Version ": return "版本 ";
+                    case "\n\nDownload and verify this update?": return "\n\n是否下载并验证此更新？";
+                    case "Later": return "稍后";
+                    case "Download": return "下载";
+                    case "Update check failed: ": return "更新检查失败：";
+                    case "No structured scan report available yet.": return "目前没有结构化扫描报告。";
+                    case "Saving scan": return "正在保存扫描";
+                    case "SCAN SAVED SUCCESSFULLY\n\n": return "扫描已成功保存\n\n";
+                    case "History ID: #": return "历史记录编号：#";
+                    case "Target: ": return "目标：";
+                    case "Type: ": return "类型：";
+                    case "SAVE FAILED\n\n": return "保存失败\n\n";
+                    case "Loading scan history": return "正在加载扫描历史";
+                    case "SCAN HISTORY": return "扫描历史";
+                    case "No saved scans yet.": return "尚无已保存的扫描记录。";
+                    case "PIGEON SECURITY TOOLKIT\n": return "PIGEON SECURITY TOOLKIT\n";
+                    case "ID: #": return "编号：#";
+                    case "Date: ": return "日期：";
+                    case "HISTORY ERROR\n\n": return "历史记录错误\n\n";
+                    case "Enter saved scan ID": return "输入已保存的扫描编号";
+                    case "VIEW SAVED SCAN": return "查看已保存的扫描";
+                    case "CANCEL": return "取消";
+                    case "VIEW": return "查看";
+                    case "Enter a valid scan ID.": return "请输入有效的扫描编号。";
+                    case "Loading saved scan": return "正在加载已保存的扫描";
+                    case "SAVED SECURITY REPORT\n\n": return "已保存的安全报告\n\n";
+                    case "SCAN NOT FOUND\n\n": return "未找到扫描记录\n\n";
+                    case "Older scan ID": return "较早扫描编号";
+                    case "Newer scan ID": return "较新扫描编号";
+                    case "COMPARE SECURITY REPORTS": return "比较安全报告";
+                    case "COMPARE": return "比较";
+                    case "Choose two different scan IDs.": return "请选择两个不同的扫描编号。";
+                    case "Enter two valid scan IDs.": return "请输入两个有效的扫描编号。";
+                    case "Comparing security reports": return "正在比较安全报告";
+                    case "TCP PORT SCAN": return "TCP 端口扫描";
+                    case "Resolved IP: ": return "解析后的 IP：";
+                    case "Ports checked: ": return "已检查端口：";
+                    case "No open ports found in the selected list.\n": return "所选列表中未发现开放端口。\n";
+                    case "\nOnly scan systems you own or are authorized to assess.": return "\n仅扫描您拥有或获准评估的系统。";
+                    case "TCP PORT SCAN FAILED\n\n": return "TCP 端口扫描失败\n\n";
+                    case "SAFE XSS REFLECTION CHECK\n\n": return "安全 XSS 反射检查\n\n";
+                    case "Parameters tested: ": return "已测试参数：";
+                    case "Reflected parameters: ": return "反射参数：";
+                    case "Parameter: ": return "参数：";
+                    case "Result: ": return "结果：";
+                    case "HTTP: ": return "HTTP：";
+                    case "XSS CHECK FAILED\n\n": return "XSS 检查失败\n\n";
+                    case "SUBDOMAIN DISCOVERY\n\n": return "子域名发现\n\n";
+                    case "Discovered: ": return "发现数量：";
+                    case "\nDNS: ": return "\nDNS：";
+                    case "TAKEOVER RISK: ": return "接管风险：";
+                    case "\nSeverity: ": return "\n严重程度：";
+                    case "\nEvidence: ": return "\n证据：";
+                    case "Recommendation: ": return "建议：";
+                    case "\nNOTICE: Historical certificate records ": return "\n注意：历史证书记录";
+                    case "do not prove current ownership or vulnerability.": return "不能证明当前所有权或存在漏洞。";
+                    case "SUBDOMAIN DISCOVERY FAILED\n\n": return "子域名发现失败\n\n";
+                    case "SSL / TLS INSPECTION\n\n": return "SSL / TLS 检查\n\n";
+                    case "Domain: ": return "域名：";
+                    case "\nCipher suite: ": return "\n密码套件：";
+                    case "\nCertificate subject:\n": return "\n证书主题：\n";
+                    case "\n\nIssuer:\n": return "\n\n颁发者：\n";
+                    case "\n\nValid from: ": return "\n\n有效期起始：";
+                    case "\nValid until: ": return "\n有效期截止：";
+                    case "SSL INSPECTION FAILED\n\n": return "SSL 检查失败\n\n";
+                }
+                break;
+            case "fr":
+                switch (text) {
+                    case "SECURITY\nCOMMAND CENTRE": return "CENTRE DE\nCOMMANDE DE SÉCURITÉ";
+                    case "SECURITY OVERVIEW": return "APERÇU DE LA SÉCURITÉ";
+                    case "Your security workspace": return "Votre espace de sécurité";
+                    case "Inspect websites, examine network services and verify file integrity.": return "Inspectez les sites web, les services réseau et l'intégrité des fichiers.";
+                    case "TOOLKIT READY": return "OUTIL PRÊT";
+                    case "PST SECURITY MODULES": return "MODULES DE SÉCURITÉ PST";
+                    case "DNS INSPECTOR": return "INSPECTEUR DNS";
+                    case "Domain and DNS lookup": return "Recherche de domaine et DNS";
+                    case "Website certificate checks": return "Vérification des certificats du site";
+                    case "PORT SCANNER": return "SCANNER DE PORTS";
+                    case "Common TCP ports": return "Ports TCP courants";
+                    case "FILE INTEGRITY": return "INTÉGRITÉ DES FICHIERS";
+                    case "SHA-256 verification": return "Vérification SHA-256";
+                    case "SYSTEM READY\n\nSelect an inspection tool to begin.": return "SYSTÈME PRÊT\n\nSélectionnez un outil pour commencer.";
+                    case "INSPECTION TOOLS  •  ANDROID EDITION": return "OUTILS D'INSPECTION • ÉDITION ANDROID";
+                    case "DOMAIN / HOSTNAME": return "DOMAINE / NOM D'HÔTE";
+                    case "Only inspect systems you own or have permission to test.": return "Inspectez uniquement les systèmes que vous possédez ou êtes autorisé à tester.";
+                    case "DNS LOOKUP": return "RECHERCHE DNS";
+                    case "Inspect domain name resolution": return "Inspecter la résolution du nom de domaine";
+                    case "WEBSITE SECURITY AUDIT": return "AUDIT DE SÉCURITÉ DU SITE";
+                    case "Review available website security headers": return "Examiner les en-têtes de sécurité du site";
+                    case "SSL / TLS INSPECTION": return "INSPECTION SSL / TLS";
+                    case "Examine the website certificate and connection": return "Examiner le certificat et la connexion du site";
+                    case "TCP PORT SCANNER": return "SCANNER DE PORTS TCP";
+                    case "Check common TCP ports on the target": return "Vérifier les ports TCP courants de la cible";
+                    case "SUBDOMAIN DISCOVERY": return "DÉCOUVERTE DE SOUS-DOMAINES";
+                    case "Discover registered subdomains and verify DNS resolution": return "Découvrir les sous-domaines et vérifier leur résolution DNS";
+                    case "XSS REFLECTION CHECK": return "VÉRIFICATION DE RÉFLEXION XSS";
+                    case "Check URL parameters using safe inert markers": return "Vérifier les paramètres URL avec des marqueurs inertes";
+                    case "Calculate a file's cryptographic fingerprint to help verify its integrity.": return "Calculer l'empreinte cryptographique d'un fichier pour vérifier son intégrité.";
+                    case "SELECT FILE  /  CALCULATE HASH": return "CHOISIR UN FICHIER / CALCULER LE HASH";
+                    case "SHA-256 CHECKSUM": return "SOMME DE CONTRÔLE SHA-256";
+                    case "Calculating SHA-256...": return "Calcul du SHA-256...";
+                    case "FILE SHA-256\n\n": return "SHA-256 DU FICHIER\n\n";
+                    case "FILE HASH FAILED\n\n": return "ÉCHEC DU HASH DU FICHIER\n\n";
+                    case "Unified assessment imported successfully.": return "Évaluation de sécurité importée avec succès.";
+                    case "Import failed": return "Échec de l’importation";
+                    case "Invalid assessment report. Required fields are missing.": return "Rapport d’évaluation invalide. Des champs obligatoires sont manquants.";
+                    case "Run a security scan first.": return "Effectuez d’abord une analyse de sécurité.";
+                    case "Cannot open PDF save dialog: ": return "Impossible d’ouvrir la boîte de dialogue d’enregistrement PDF : ";
+                    case "Cannot open destination file.": return "Impossible d’ouvrir le fichier de destination.";
+                    case "Professional PDF report saved successfully.": return "Rapport PDF professionnel enregistré avec succès.";
+                    case "PDF export failed: ": return "Échec de l’exportation PDF : ";
+                    case "OK": return "OK";
+
+                    case "REPORT EXPORT": return "EXPORTATION DU RAPPORT";
+                    case "IMPORT UNIFIED ASSESSMENT": return "IMPORTER UNE ÉVALUATION UNIFIÉE";
+                    case "UNIFIED SECURITY ASSESSMENT": return "ÉVALUATION DE SÉCURITÉ UNIFIÉE";
+                    case "ASSESSMENT COVERAGE": return "COUVERTURE DE L’ÉVALUATION";
+                    case "FINDINGS BY SEVERITY": return "RÉSULTATS PAR GRAVITÉ";
+                    case "SERVICE OBSERVATIONS": return "OBSERVATIONS SUR LES SERVICES";
+                    case "SYSTEM\\nSETTINGS": return "PARAMÈTRES\\nDU SYSTÈME";
+                    case "APPLICATION UPDATE": return "MISE À JOUR DE L’APPLICATION";
+                    case "INSTALLED VERSION": return "VERSION INSTALLÉE";
+                    case "Tap below to check for the latest release.": return "Appuyez ci-dessous pour rechercher la dernière version.";
+                    case "Read or save the official Pigeon Security Toolkit documents.": return "Consultez ou enregistrez les documents officiels de Pigeon Security Toolkit.";
+                    case "Information about app data, scan history and network connections.": return "Informations sur les données de l’application, l’historique des analyses et les connexions réseau.";
+                    case "Rules and responsibilities for using the toolkit.": return "Règles et responsabilités liées à l’utilisation de cette boîte à outils.";
+                    case "Limitations of scan results and safe testing guidance.": return "Limites des résultats d’analyse et conseils pour des tests sûrs.";
+                    case "Instructions for the toolkit's security features.": return "Instructions relatives aux fonctions de sécurité de la boîte à outils.";
+                    case "SECURITY & PRIVACY NOTICE": return "AVIS DE SÉCURITÉ ET DE CONFIDENTIALITÉ";
+                    case "TERMS OF USE": return "CONDITIONS D’UTILISATION";
+                    case "SECURITY DISCLAIMER": return "AVERTISSEMENT DE SÉCURITÉ";
+                    case "USER GUIDE": return "GUIDE DE L’UTILISATEUR";
+                    case "ANDROID APP PERMISSIONS": return "AUTORISATIONS DE L’APPLICATION ANDROID";
+                    case "VISIT PIGEON TECHIES WEBSITE": return "VISITER LE SITE PIGEON TECHIES";
+                    case "DOWNLOAD / OPEN PDF": return "TÉLÉCHARGER / OUVRIR LE PDF";
+
+                    case "PIGEON SECURITY TOOLKIT  •  CONFIGURATION": return "PIGEON SECURITY TOOLKIT • CONFIGURATION";
+                    case "Only inspect systems you own or have explicit permission to test. Protect exported reports and verify important findings independently.": return "Inspectez uniquement les systèmes que vous possédez ou que vous êtes explicitement autorisé à tester. Protégez les rapports exportés et vérifiez indépendamment les résultats importants.";
+                    case "ANDROID EDITION": return "ÉDITION ANDROID";
+                    case "PIGEON TECHIES": return "PIGEON TECHIES";
+                    case "VERSION": return "VERSION";
+                    case "EXECUTIVE SUMMARY": return "RÉSUMÉ EXÉCUTIF";
+                    case "OVERALL STATUS: ": return "ÉTAT GÉNÉRAL : ";
+                    case "Modules completed: ": return "Modules terminés : ";
+                    case "Modules failed: ": return "Modules échoués : ";
+                    case "Modules partial: ": return "Modules partiellement terminés : ";
+                    case "Not assessed: ": return "Non évalués : ";
+                    case "Total findings: ": return "Nombre total de résultats : ";
+                    case "Service observations: ": return "Observations des services : ";
+                    case "Assessment status: ": return "État de l'évaluation : ";
+                    case "Finding ID: ": return "Identifiant du résultat : ";
+                    case "Module: ": return "Module : ";
+                    case "DETAILS\n": return "DÉTAILS\n";
+                    case "RECOMMENDED ACTION\n": return "ACTION RECOMMANDÉE\n";
+                    case "Service: ": return "Service : ";
+                    case "Port: ": return "Port : ";
+                    case "State: ": return "État : ";
+                    case "Verified: ": return "Vérifié : ";
+                    case "Yes": return "Oui";
+                    case "No": return "Non";
+                    case "Response time: ": return "Temps de réponse : ";
+                    case "NETWORK SERVICE": return "SERVICE RÉSEAU";
+                    case "REPORT INTERPRETATION": return "INTERPRÉTATION DU RAPPORT";
+                    case "Checking for updates...": return "Recherche des mises à jour...";
+                    case "PST is up to date. Version ": return "PST est à jour. Version ";
+                    case "Update available: ": return "Mise à jour disponible : ";
+                    case "PST update available": return "Mise à jour PST disponible";
+                    case "Version ": return "Version ";
+                    case "\n\nDownload and verify this update?": return "\n\nTélécharger et vérifier cette mise à jour ?";
+                    case "Later": return "Plus tard";
+                    case "Download": return "Télécharger";
+                    case "Update check failed: ": return "Échec de la recherche de mises à jour : ";
+                    case "No structured scan report available yet.": return "Aucun rapport d'analyse structuré n'est encore disponible.";
+                    case "Saving scan": return "Enregistrement de l'analyse";
+                    case "SCAN SAVED SUCCESSFULLY\n\n": return "ANALYSE ENREGISTRÉE AVEC SUCCÈS\n\n";
+                    case "History ID: #": return "ID de l'historique : #";
+                    case "Target: ": return "Cible : ";
+                    case "Type: ": return "Type : ";
+                    case "SAVE FAILED\n\n": return "ÉCHEC DE L'ENREGISTREMENT\n\n";
+                    case "Loading scan history": return "Chargement de l'historique des analyses";
+                    case "SCAN HISTORY": return "HISTORIQUE DES ANALYSES";
+                    case "No saved scans yet.": return "Aucune analyse enregistrée.";
+                    case "PIGEON SECURITY TOOLKIT\n": return "PIGEON SECURITY TOOLKIT\n";
+                    case "ID: #": return "ID : #";
+                    case "Date: ": return "Date : ";
+                    case "HISTORY ERROR\n\n": return "ERREUR D'HISTORIQUE\n\n";
+                    case "Enter saved scan ID": return "Saisir l'identifiant de l'analyse";
+                    case "VIEW SAVED SCAN": return "VOIR L'ANALYSE ENREGISTRÉE";
+                    case "CANCEL": return "ANNULER";
+                    case "VIEW": return "VOIR";
+                    case "Enter a valid scan ID.": return "Saisissez un identifiant d'analyse valide.";
+                    case "Loading saved scan": return "Chargement de l'analyse enregistrée";
+                    case "SAVED SECURITY REPORT\n\n": return "RAPPORT DE SÉCURITÉ ENREGISTRÉ\n\n";
+                    case "SCAN NOT FOUND\n\n": return "ANALYSE INTROUVABLE\n\n";
+                    case "Older scan ID": return "Identifiant de l'ancienne analyse";
+                    case "Newer scan ID": return "Identifiant de la nouvelle analyse";
+                    case "COMPARE SECURITY REPORTS": return "COMPARER LES RAPPORTS DE SÉCURITÉ";
+                    case "COMPARE": return "COMPARER";
+                    case "Choose two different scan IDs.": return "Choisissez deux identifiants d'analyse différents.";
+                    case "Enter two valid scan IDs.": return "Saisissez deux identifiants d'analyse valides.";
+                    case "Comparing security reports": return "Comparaison des rapports de sécurité";
+                    case "TCP PORT SCAN": return "SCAN DES PORTS TCP";
+                    case "Resolved IP: ": return "Adresse IP résolue : ";
+                    case "Ports checked: ": return "Ports vérifiés : ";
+                    case "No open ports found in the selected list.\n": return "Aucun port ouvert trouvé dans la liste sélectionnée.\n";
+                    case "\nOnly scan systems you own or are authorized to assess.": return "\nAnalysez uniquement les systèmes que vous possédez ou êtes autorisé à examiner.";
+                    case "TCP PORT SCAN FAILED\n\n": return "ÉCHEC DU SCAN DES PORTS TCP\n\n";
+                    case "SAFE XSS REFLECTION CHECK\n\n": return "VÉRIFICATION SÉCURISÉE DE RÉFLEXION XSS\n\n";
+                    case "Parameters tested: ": return "Paramètres testés : ";
+                    case "Reflected parameters: ": return "Paramètres réfléchis : ";
+                    case "Parameter: ": return "Paramètre : ";
+                    case "Result: ": return "Résultat : ";
+                    case "HTTP: ": return "HTTP : ";
+                    case "XSS CHECK FAILED\n\n": return "ÉCHEC DE LA VÉRIFICATION XSS\n\n";
+                    case "SUBDOMAIN DISCOVERY\n\n": return "DÉCOUVERTE DE SOUS-DOMAINES\n\n";
+                    case "Discovered: ": return "Découverts : ";
+                    case "\nDNS: ": return "\nDNS : ";
+                    case "TAKEOVER RISK: ": return "RISQUE DE PRISE DE CONTRÔLE : ";
+                    case "\nSeverity: ": return "\nGravité : ";
+                    case "\nEvidence: ": return "\nPreuve : ";
+                    case "Recommendation: ": return "Recommandation : ";
+                    case "\nNOTICE: Historical certificate records ": return "\nAVIS : Les anciens enregistrements de certificats ";
+                    case "do not prove current ownership or vulnerability.": return "ne prouvent ni la propriété actuelle ni l'existence d'une vulnérabilité.";
+                    case "SUBDOMAIN DISCOVERY FAILED\n\n": return "ÉCHEC DE LA DÉCOUVERTE DE SOUS-DOMAINES\n\n";
+                    case "SSL / TLS INSPECTION\n\n": return "INSPECTION SSL / TLS\n\n";
+                    case "Domain: ": return "Domaine : ";
+                    case "\nCipher suite: ": return "\nSuite de chiffrement : ";
+                    case "\nCertificate subject:\n": return "\nSujet du certificat :\n";
+                    case "\n\nIssuer:\n": return "\n\nÉmetteur :\n";
+                    case "\n\nValid from: ": return "\n\nValide à partir du : ";
+                    case "\nValid until: ": return "\nValide jusqu'au : ";
+                    case "SSL INSPECTION FAILED\n\n": return "ÉCHEC DE L'INSPECTION SSL\n\n";
+                }
+                break;
+        }
+        return null;
+    }
+
     private void section(String name) {
         TextView label = new TextView(this);
-        label.setText(name);
+        label.setText(tr(name));
         label.setTextColor(SILVER);
         label.setTextSize(12);
         label.setTypeface(null, Typeface.BOLD);
@@ -1880,7 +2714,7 @@ public class MainActivity extends Activity {
 
     private void addButton(String name, View.OnClickListener listener) {
         Button button = new Button(this);
-        button.setText(name);
+        button.setText(tr(name));
         button.setTextColor(Color.WHITE);
         button.setTextSize(12);
         button.setBackgroundTintList(
@@ -1899,58 +2733,58 @@ public class MainActivity extends Activity {
         if (lastScanReport == null) {
             Toast.makeText(
                 this,
-                "No structured scan report available yet.",
+                tr("No structured scan report available yet."),
                 Toast.LENGTH_LONG
             ).show();
             return;
         }
 
-        runTask("Saving scan", () -> {
+        runTask(tr("Saving scan"), () -> {
             try {
                 JSONObject copy = new JSONObject(lastScanReport.toString());
                 int id = PstHistory.saveScan(this, copy);
 
                 showResult(
-                    "SCAN SAVED SUCCESSFULLY\n\n" +
-                    "History ID: #" + id + "\n" +
-                    "Target: " + copy.optString("target", "Unknown") + "\n" +
-                    "Type: " + copy.optString("scan_type", "Unknown")
+                    tr("SCAN SAVED SUCCESSFULLY\n\n") +
+                    tr("History ID: #") + id + "\n" +
+                    tr("Target: ") + copy.optString("target", "Unknown") + "\n" +
+                    tr("Type: ") + copy.optString("scan_type", "Unknown")
                 );
             } catch (Exception e) {
-                showResult("SAVE FAILED\n\n" + e.getMessage());
+                showResult(tr("SAVE FAILED\n\n") + e.getMessage());
             }
         });
     }
 
     private void viewScanHistory() {
-        runTask("Loading scan history", () -> {
+        runTask(tr("Loading scan history"), () -> {
             try {
                 java.util.List<JSONObject> scans =
                     PstHistory.newestFirst(this);
 
                 if (scans.isEmpty()) {
-                    showResult("SCAN HISTORY\n\nNo saved scans yet.");
+                    showResult(tr("SCAN HISTORY") + "\n\n" + tr("No saved scans yet."));
                     return;
                 }
 
                 StringBuilder result = new StringBuilder();
                 result.append("PIGEON SECURITY TOOLKIT\n");
-                result.append("SCAN HISTORY\n\n");
+                result.append(tr("SCAN HISTORY")).append("\n\n");
 
                 for (JSONObject scan : scans) {
                     result.append("ID: #")
                         .append(scan.optInt("history_id", -1))
                         .append("\n");
 
-                    result.append("Type: ")
+                    result.append(tr("Type: "))
                         .append(scan.optString("scan_type", "Unknown"))
                         .append("\n");
 
-                    result.append("Target: ")
+                    result.append(tr("Target: "))
                         .append(scan.optString("target", "Unknown"))
                         .append("\n");
 
-                    result.append("Date: ")
+                    result.append(tr("Date: "))
                         .append(scan.optString("finished_at", "Unknown"))
                         .append("\n");
 
@@ -1960,7 +2794,7 @@ public class MainActivity extends Activity {
                 showResult(result.toString());
 
             } catch (Exception e) {
-                showResult("HISTORY ERROR\n\n" + e.getMessage());
+                showResult(tr("HISTORY ERROR\n\n") + e.getMessage());
             }
         });
     }
@@ -1971,13 +2805,13 @@ public class MainActivity extends Activity {
         input.setInputType(
             android.text.InputType.TYPE_CLASS_NUMBER
         );
-        input.setHint("Enter saved scan ID");
+        input.setHint(tr("Enter saved scan ID"));
 
         new AlertDialog.Builder(this)
-            .setTitle("VIEW SAVED SCAN")
+            .setTitle(tr("VIEW SAVED SCAN"))
             .setView(input)
-            .setNegativeButton("CANCEL", null)
-            .setPositiveButton("VIEW", (dialog, which) -> {
+            .setNegativeButton(tr("CANCEL"), null)
+            .setPositiveButton(tr("VIEW"), (dialog, which) -> {
                 String value = input.getText().toString().trim();
 
                 try {
@@ -1986,7 +2820,7 @@ public class MainActivity extends Activity {
                 } catch (Exception e) {
                     Toast.makeText(
                         this,
-                        "Enter a valid scan ID.",
+                        tr("Enter a valid scan ID."),
                         Toast.LENGTH_SHORT
                     ).show();
                 }
@@ -1995,16 +2829,16 @@ public class MainActivity extends Activity {
     }
 
     private void showSavedScan(int scanId) {
-        runTask("Loading saved scan", () -> {
+        runTask(tr("Loading saved scan"), () -> {
             try {
                 JSONObject scan = PstHistory.getScan(this, scanId);
 
                 showResult(
-                    "SAVED SECURITY REPORT\n\n" +
+                    tr("SAVED SECURITY REPORT\n\n") +
                     scan.toString(2)
                 );
             } catch (Exception e) {
-                showResult("SCAN NOT FOUND\n\n" + e.getMessage());
+                showResult(tr("SCAN NOT FOUND\n\n") + e.getMessage());
             }
         });
     }
@@ -2019,23 +2853,23 @@ public class MainActivity extends Activity {
         oldInput.setInputType(
             android.text.InputType.TYPE_CLASS_NUMBER
         );
-        oldInput.setHint("Older scan ID");
+        oldInput.setHint(tr("Older scan ID"));
 
         EditText newInput = new EditText(this);
         newInput.setSingleLine(true);
         newInput.setInputType(
             android.text.InputType.TYPE_CLASS_NUMBER
         );
-        newInput.setHint("Newer scan ID");
+        newInput.setHint(tr("Newer scan ID"));
 
         layout.addView(oldInput);
         layout.addView(newInput);
 
         new AlertDialog.Builder(this)
-            .setTitle("COMPARE SECURITY REPORTS")
+            .setTitle(tr("COMPARE SECURITY REPORTS"))
             .setView(layout)
-            .setNegativeButton("CANCEL", null)
-            .setPositiveButton("COMPARE", (dialog, which) -> {
+            .setNegativeButton(tr("CANCEL"), null)
+            .setPositiveButton(tr("COMPARE"), (dialog, which) -> {
                 try {
                     int oldId = Integer.parseInt(
                         oldInput.getText().toString().trim()
@@ -2047,7 +2881,7 @@ public class MainActivity extends Activity {
 
                     if (oldId == newId) {
                         throw new Exception(
-                            "Choose two different scan IDs."
+                            tr("Choose two different scan IDs.")
                         );
                     }
 
@@ -2057,7 +2891,7 @@ public class MainActivity extends Activity {
                     Toast.makeText(
                         this,
                         e.getMessage() == null
-                            ? "Enter two valid scan IDs."
+                            ? tr("Enter two valid scan IDs.")
                             : e.getMessage(),
                         Toast.LENGTH_LONG
                     ).show();
@@ -2087,7 +2921,7 @@ public class MainActivity extends Activity {
     }
 
     private void compareSavedScans(int oldId, int newId) {
-        runTask("Comparing security reports", () -> {
+        runTask(tr("Comparing security reports"), () -> {
             try {
                 JSONObject oldScan = PstHistory.getScan(this, oldId);
                 JSONObject newScan = PstHistory.getScan(this, newId);
@@ -2095,7 +2929,7 @@ public class MainActivity extends Activity {
                 if (!isPortScanReport(oldScan) ||
                     !isPortScanReport(newScan)) {
                     throw new Exception(
-                        "Comparison currently supports port scan reports only."
+                        tr("Comparison currently supports port scan reports only.")
                     );
                 }
 
@@ -2103,7 +2937,7 @@ public class MainActivity extends Activity {
                     newScan.optString("target")
                 )) {
                     throw new Exception(
-                        "Both scans must belong to the same target."
+                        tr("Both scans must belong to the same target.")
                     );
                 }
 
@@ -2112,13 +2946,13 @@ public class MainActivity extends Activity {
 
                 showResult(
                     "PIGEON SECURITY TOOLKIT\n" +
-                    "SECURITY COMPARISON\n\n" +
+                    tr("SECURITY COMPARISON\n\n") +
                     comparison.toString(2)
                 );
 
             } catch (Exception e) {
                 showResult(
-                    "COMPARISON FAILED\n\n" + e.getMessage()
+                    tr("COMPARISON FAILED\n\n") + e.getMessage()
                 );
             }
         });
@@ -2325,10 +3159,10 @@ public class MainActivity extends Activity {
             JSONArray openPorts = new JSONArray();
             StringBuilder result = new StringBuilder();
 
-            result.append("PIGEON SECURITY TOOLKIT\nTCP PORT SCAN\n\n")
-                    .append("Target: ").append(host).append("\n")
-                    .append("Resolved IP: ").append(address.getHostAddress()).append("\n")
-                    .append("Ports checked: ").append(ports.length).append("\n\n");
+            result.append("PIGEON SECURITY TOOLKIT\n" + tr("TCP PORT SCAN") + "\n\n")
+                    .append(tr("Target: ")).append(host).append("\n")
+                    .append(tr("Resolved IP: ")).append(address.getHostAddress()).append("\n")
+                    .append(tr("Ports checked: ")).append(ports.length).append("\n\n");
 
             for (int port : ports) {
                 try (Socket socket = new Socket()) {
@@ -2341,10 +3175,10 @@ public class MainActivity extends Activity {
             }
 
             if (openPorts.length() == 0) {
-                result.append("No open ports found in the selected list.\n");
+                result.append(tr("No open ports found in the selected list.\n"));
             }
 
-            result.append("\nOnly scan systems you own or are authorized to assess.");
+            result.append(tr("\nOnly scan systems you own or are authorized to assess."));
 
             JSONObject report = new JSONObject();
             report.put("tool", "Pigeon Security Toolkit");
@@ -2361,7 +3195,7 @@ public class MainActivity extends Activity {
             showResult(result.toString());
 
         } catch (Exception e) {
-            showResult("TCP PORT SCAN FAILED\n\n" + e.getMessage());
+            showResult(tr("TCP PORT SCAN FAILED\n\n") + e.getMessage());
         }
     }
 
@@ -2378,11 +3212,11 @@ public class MainActivity extends Activity {
             lastScanReport = report;
 
             StringBuilder result = new StringBuilder();
-            result.append("SAFE XSS REFLECTION CHECK\n\n");
-            result.append("Target: ").append(target).append("\n");
-            result.append("Parameters tested: ")
+            result.append(tr("SAFE XSS REFLECTION CHECK\n\n"));
+            result.append(tr("Target: ")).append(target).append("\n");
+            result.append(tr("Parameters tested: "))
                     .append(report.optInt("parameters_tested")).append("\n");
-            result.append("Reflected parameters: ")
+            result.append(tr("Reflected parameters: "))
                     .append(report.optInt("reflected_parameters")).append("\n\n");
 
             JSONArray findings = report.optJSONArray("findings");
@@ -2390,11 +3224,11 @@ public class MainActivity extends Activity {
                 for (int i = 0; i < findings.length(); i++) {
                     JSONObject item = findings.optJSONObject(i);
                     if (item == null) continue;
-                    result.append("Parameter: ")
+                    result.append(tr("Parameter: "))
                             .append(item.optString("parameter")).append("\n");
-                    result.append("Result: ")
+                    result.append(tr("Result: "))
                             .append(item.optString("result")).append("\n");
-                    result.append("HTTP: ")
+                    result.append(tr("HTTP: "))
                             .append(item.optInt("http_status")).append("\n\n");
                 }
             }
@@ -2403,7 +3237,7 @@ public class MainActivity extends Activity {
             report.put("details", result.toString());
             showResult(result.toString());
         } catch (Exception e) {
-            showResult("XSS CHECK FAILED\n\n" + e.getMessage());
+            showResult(tr("XSS CHECK FAILED\n\n") + e.getMessage());
         }
     }
 
@@ -2421,9 +3255,9 @@ public class MainActivity extends Activity {
             StringBuilder result = new StringBuilder();
 
             result.append("PIGEON SECURITY TOOLKIT\n");
-            result.append("SUBDOMAIN DISCOVERY\n\n");
-            result.append("Target: ").append(domain).append("\n");
-            result.append("Discovered: ")
+            result.append(tr("SUBDOMAIN DISCOVERY\n\n"));
+            result.append(tr("Target: ")).append(domain).append("\n");
+            result.append(tr("Discovered: "))
                 .append(report.optInt("records_found", 0))
                 .append("\n\n");
 
@@ -2436,7 +3270,7 @@ public class MainActivity extends Activity {
                     if (item == null) continue;
 
                     result.append(item.optString("hostname"))
-                        .append("\nDNS: ")
+                        .append(tr("\nDNS: "))
                         .append(item.optString("dns_status"))
                         .append("\n");
 
@@ -2455,11 +3289,11 @@ public class MainActivity extends Activity {
                         item.optJSONObject("takeover_assessment");
 
                     if (assessment != null) {
-                        result.append("TAKEOVER RISK: ")
+                        result.append(tr("TAKEOVER RISK: "))
                             .append(assessment.optString("risk", "UNKNOWN"))
-                            .append("\nSeverity: ")
+                            .append(tr("\nSeverity: "))
                             .append(assessment.optString("severity", "UNKNOWN"))
-                            .append("\nEvidence: ")
+                            .append(tr("\nEvidence: "))
                             .append(assessment.optString("evidence", "Not available"))
                             .append("\n");
 
@@ -2478,7 +3312,7 @@ public class MainActivity extends Activity {
                             assessment.optString("recommendation", "");
 
                         if (!recommendation.isEmpty()) {
-                            result.append("Recommendation: ")
+                            result.append(tr("Recommendation: "))
                                 .append(recommendation)
                                 .append("\n");
                         }
@@ -2488,15 +3322,15 @@ public class MainActivity extends Activity {
                 }
             }
 
-            result.append("\nNOTICE: Historical certificate records ");
-            result.append("do not prove current ownership or vulnerability.");
+            result.append(tr("\nNOTICE: Historical certificate records "));
+            result.append(tr("do not prove current ownership or vulnerability."));
 
             report.put("details", result.toString());
             showResult(result.toString());
 
         } catch (Exception e) {
             showResult(
-                "SUBDOMAIN DISCOVERY FAILED\n\n" + e.getMessage()
+                tr("SUBDOMAIN DISCOVERY FAILED\n\n") + e.getMessage()
             );
         }
     }
@@ -2514,9 +3348,9 @@ public class MainActivity extends Activity {
             connection.connect();
 
             StringBuilder result = new StringBuilder();
-            result.append("SSL / TLS INSPECTION\n\n");
-            result.append("Domain: ").append(domain);
-            result.append("\nCipher suite: ");
+            result.append(tr("SSL / TLS INSPECTION\n\n"));
+            result.append(tr("Domain: ")).append(domain);
+            result.append(tr("\nCipher suite: "));
             result.append(connection.getCipherSuite()).append("\n");
 
             Certificate[] certificates =
@@ -2525,13 +3359,13 @@ public class MainActivity extends Activity {
             for (Certificate certificate : certificates) {
                 if (certificate instanceof X509Certificate) {
                     X509Certificate cert = (X509Certificate) certificate;
-                    result.append("\nCertificate subject:\n");
+                    result.append(tr("\nCertificate subject:\n"));
                     result.append(cert.getSubjectX500Principal());
-                    result.append("\n\nIssuer:\n");
+                    result.append(tr("\n\nIssuer:\n"));
                     result.append(cert.getIssuerX500Principal());
-                    result.append("\n\nValid from: ");
+                    result.append(tr("\n\nValid from: "));
                     result.append(cert.getNotBefore());
-                    result.append("\nValid until: ");
+                    result.append(tr("\nValid until: "));
                     result.append(cert.getNotAfter());
                 }
             }
@@ -2548,7 +3382,7 @@ public class MainActivity extends Activity {
             showResult(result.toString());
 
         } catch (Exception e) {
-            showResult("SSL INSPECTION FAILED\n\n" + e.getMessage());
+            showResult(tr("SSL INSPECTION FAILED\n\n") + e.getMessage());
         }
     }
 
@@ -2594,7 +3428,7 @@ public class MainActivity extends Activity {
 
         if (requestCode == 101 && resultCode == RESULT_OK && data != null) {
             Uri uri = data.getData();
-            output.setText("Calculating SHA-256...");
+            output.setText(tr("Calculating SHA-256..."));
             executor.execute(() -> hashFile(uri));
         }
     }
@@ -2637,7 +3471,7 @@ public class MainActivity extends Activity {
                         || summary == null
                         || findings == null) {
                     throw new Exception(
-                            "Invalid assessment report. Required fields are missing."
+                            tr("Invalid assessment report. Required fields are missing.")
                     );
                 }
 
@@ -2646,16 +3480,16 @@ public class MainActivity extends Activity {
                     showPage(2);
                     Toast.makeText(
                             this,
-                            "Unified assessment imported successfully.",
+                            tr("Unified assessment imported successfully."),
                             Toast.LENGTH_LONG
                     ).show();
                 });
 
             } catch (Exception e) {
                 runOnUiThread(() -> new AlertDialog.Builder(this)
-                        .setTitle("Import failed")
-                        .setMessage(e.getMessage())
-                        .setPositiveButton("OK", null)
+                        .setTitle(tr("Import failed"))
+                        .setMessage(tr(e.getMessage()))
+                        .setPositiveButton(tr("OK"), null)
                         .show());
             }
         });
@@ -2684,10 +3518,10 @@ public class MainActivity extends Activity {
                 hash.append(String.format("%02x", b & 0xff));
             }
 
-            showResult("FILE SHA-256\n\n" + hash.toString());
+            showResult(tr("FILE SHA-256\n\n") + hash.toString());
 
         } catch (Exception e) {
-            showResult("FILE HASH FAILED\n\n" + e.getMessage());
+            showResult(tr("FILE HASH FAILED\n\n") + e.getMessage());
         }
     }
 
@@ -2696,7 +3530,7 @@ public class MainActivity extends Activity {
 
     private void generatePdfReport() {
         if (lastScanReport == null) {
-            Toast.makeText(this, "Run a security scan first.",
+            Toast.makeText(this, tr("Run a security scan first."),
                 Toast.LENGTH_LONG).show();
             return;
         }
@@ -2709,7 +3543,7 @@ public class MainActivity extends Activity {
                 "PST-Security-Report-" + System.currentTimeMillis() + ".pdf");
             startActivityForResult(intent, CREATE_PDF_REQUEST);
         } catch (Exception e) {
-            Toast.makeText(this, "Cannot open PDF save dialog: " +
+            Toast.makeText(this, tr("Cannot open PDF save dialog: ") +
                 e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
@@ -3022,16 +3856,16 @@ public class MainActivity extends Activity {
             try (OutputStream stream =
                     getContentResolver().openOutputStream(uri)) {
                 if (stream == null) {
-                    throw new Exception("Cannot open destination file.");
+                    throw new Exception(tr("Cannot open destination file."));
                 }
                 document.writeTo(stream);
             }
 
-            Toast.makeText(this, "Professional PDF report saved successfully.",
+            Toast.makeText(this, tr("Professional PDF report saved successfully."),
                     Toast.LENGTH_LONG).show();
 
         } catch (Exception e) {
-            Toast.makeText(this, "PDF export failed: " + e.getMessage(),
+            Toast.makeText(this, tr("PDF export failed: ") + e.getMessage(),
                     Toast.LENGTH_LONG).show();
         } finally {
             document.close();
